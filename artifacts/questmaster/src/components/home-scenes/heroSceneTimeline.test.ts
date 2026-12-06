@@ -22,14 +22,12 @@ describe("orbital hero text chronology", () => {
     expect(heroSceneTimeline(.34, 4).storiesOpacity).toBe(0);
     expect(heroSceneTimeline(.38, 4).storiesOpacity).toBe(1);
     expect(heroSceneTimeline(.75, 4).storiesOpacity).toBe(1);
-    expect(heroSceneTimeline(.90, 4).storiesOpacity).toBe(1);
-    expect(heroSceneTimeline(.95, 4).storiesOpacity).toBeLessThan(1);
-    expect(heroSceneTimeline(.96, 4).storiesOpacity).toBe(0);
+    expect(heroSceneTimeline(.94, 4).storiesOpacity).toBe(1);
+    expect(heroSceneTimeline(.97, 4).storiesOpacity).toBeLessThan(1);
+    expect(heroSceneTimeline(1, 4).storiesOpacity).toBe(0);
   });
 
-  it("hides the whole outgoing stage before the next scene arrives", () => {
-    expect(heroSceneTimeline(.90, 4).stageOpacity).toBe(1);
-    expect(heroSceneTimeline(.95, 4).stageOpacity).toBeLessThan(1);
-    expect(heroSceneTimeline(1, 4).stageOpacity).toBe(0);
+  it("keeps the decor stage visible until the very end of the scene", () => {
+    for (const progress of [.9, .95, 1]) expect(heroSceneTimeline(progress, 4).stageOpacity).toBe(1);
   });
 });

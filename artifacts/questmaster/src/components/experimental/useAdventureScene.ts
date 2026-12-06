@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { rawSceneProgress } from "@/components/home-scenes/sceneProgress";
 
 export const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 const smoothstep = (from: number, to: number, value: number) => {
@@ -20,12 +21,33 @@ export function useSimplifiedMotion() {
   return simplified;
 }
 
-export function adventureSceneVisibility(progress: number) {
-  const value = clamp01(progress);
+// `rawProgress` is negative while the stage enters: the interface starts to
+// appear as soon as it is on screen and is complete 3.5% into the pinned scroll.
+export function adventureSceneVisibility(rawProgress: number) {
   return {
-    uiOpacity: smoothstep(0, .08, value) * (1 - smoothstep(.92, .98, value)),
-    stageOpacity: smoothstep(0, .025, value) * (1 - smoothstep(.97, 1, value)),
+    uiOpacity: smoothstep(-.08, .035, rawProgress) * (1 - smoothstep(.94, 1, rawProgress)),
+    stageOpacity: 1,
   };
+}
+
+/** Per-destination weights around `position` (0..count, item i centred on i + .5). */
+export function hueWeights(count: number, position: number) {
+  const anchored = Math.min(count - .5, Math.max(.5, position));
+  return Array.from({ length: count }, (_, index) => clamp01(1 - Math.abs(anchored - (index + .5))));
+}
+
+/** Circular blend of the destination hues, shared with the home backdrop. */
+export function blendHues(hues: number[], position: number) {
+  const weights = hueWeights(hues.length, position);
+  const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+  let x = 0;
+  let y = 0;
+  hues.forEach((hue, index) => {
+    const angle = (hue * Math.PI) / 180;
+    x += Math.cos(angle) * weights[index] / total;
+    y += Math.sin(angle) * weights[index] / total;
+  });
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
 export function magnetizeRingPosition(position: number, count: number) {
@@ -43,8 +65,8 @@ export function hystereticRingActive(position: number, current: number, count: n
   return Math.abs(position - current) >= .65 ? candidate : current;
 }
 
-// Colour and ring both use the smoothed position. Washes gently appear after
-// the scene enters and disappear into the page background before the next one.
+// Colour and ring both use the smoothed position. Washes and interface appear
+// while the stage enters and fade out over the last 6% before the next section.
 export function useAdventureScene(hues: number[], onRing?: (position: number) => void) {
   const count = hues.length;
   const trackRef = useRef<HTMLElement>(null);
@@ -59,19 +81,9 @@ export function useAdventureScene(hues: number[], onRing?: (position: number) =>
   const mix = useCallback((position: number, progress: number) => {
     const stage = stageRef.current;
     if (!stage) return;
-    const anchored = Math.min(count - .5, Math.max(.5, position));
-    const weights = hues.map((_, index) => clamp01(1 - Math.abs(anchored - (index + .5))));
-    const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
-    let x = 0;
-    let y = 0;
-    hues.forEach((hue, index) => {
-      const angle = (hue * Math.PI) / 180;
-      const share = weights[index] / total;
-      x += Math.cos(angle) * share;
-      y += Math.sin(angle) * share;
-    });
-    const blended = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-    const wash = smoothstep(0, .09, progress) * (1 - smoothstep(.91, 1, progress));
+    const weights = hueWeights(count, position);
+    const blended = blendHues(hues, position);
+    const wash = adventureSceneVisibility(progress).uiOpacity;
     stage.style.setProperty("--scene-color", `${blended.toFixed(1)} 80% 62%`);
     weights.forEach((weight, index) => stage.style.setProperty(`--mix-${index}`, (weight * wash).toFixed(3)));
   }, [count, hues]);
@@ -103,11 +115,11 @@ export function useAdventureScene(hues: number[], onRing?: (position: number) =>
       const track = trackRef.current;
       const stage = stageRef.current;
       if (!track || !stage) return;
-      const travel = track.offsetHeight - stage.offsetHeight;
-      progress = clamp01((64 - track.getBoundingClientRect().top) / Math.max(1, travel));
-      target = magnetizeRingPosition(progress * count - .5, count);
-      const visibility = adventureSceneVisibility(progress);
-      stage.style.setProperty("--journey", String(progress));
+      const raw = rawSceneProgress(track, stage);
+      progress = raw;
+      target = magnetizeRingPosition(clamp01(raw) * count - .5, count);
+      const visibility = adventureSceneVisibility(raw);
+      stage.style.setProperty("--journey", String(clamp01(raw)));
       stage.style.setProperty("--scene-ui-opacity", visibility.uiOpacity.toFixed(3));
       stage.style.setProperty("--scene-stage-opacity", visibility.stageOpacity.toFixed(3));
       stage.dataset.sceneActive = String(visibility.stageOpacity > 0);

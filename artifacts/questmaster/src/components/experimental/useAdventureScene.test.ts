@@ -1,18 +1,23 @@
 import { describe, expect, it } from "bun:test";
-import { adventureSceneVisibility, hystereticRingActive, magnetizeRingPosition } from "./useAdventureScene";
+import { adventureSceneVisibility, blendHues, hystereticRingActive, magnetizeRingPosition } from "./useAdventureScene";
 
 describe("destination scene visibility", () => {
-  it("fades the complete interface in during the first 8%", () => {
-    expect(adventureSceneVisibility(0).uiOpacity).toBe(0);
-    expect(adventureSceneVisibility(.04).uiOpacity).toBeGreaterThan(0);
-    expect(adventureSceneVisibility(.04).uiOpacity).toBeLessThan(1);
-    expect(adventureSceneVisibility(.08).uiOpacity).toBe(1);
+  it("starts showing the interface while the stage enters and completes it by 3.5%", () => {
+    expect(adventureSceneVisibility(-.1).uiOpacity).toBe(0);
+    expect(adventureSceneVisibility(0).uiOpacity).toBeGreaterThan(0);
+    expect(adventureSceneVisibility(.035).uiOpacity).toBe(1);
   });
 
-  it("hides the interface and then the stage before the next section", () => {
-    expect(adventureSceneVisibility(.92).uiOpacity).toBe(1);
-    expect(adventureSceneVisibility(.98).uiOpacity).toBe(0);
-    expect(adventureSceneVisibility(1).stageOpacity).toBe(0);
+  it("limits the exit fade to the last 6% and never hides the decor stage", () => {
+    expect(adventureSceneVisibility(.94).uiOpacity).toBe(1);
+    expect(adventureSceneVisibility(.97).uiOpacity).toBeLessThan(1);
+    expect(adventureSceneVisibility(1).uiOpacity).toBe(0);
+    for (const progress of [-.1, 0, .5, 1]) expect(adventureSceneVisibility(progress).stageOpacity).toBe(1);
+  });
+
+  it("blends to the exact destination hue at its centre", () => {
+    expect(blendHues([43, 320, 270], .5)).toBeCloseTo(43);
+    expect(blendHues([43, 320, 270], 2.5)).toBeCloseTo(270);
   });
 });
 

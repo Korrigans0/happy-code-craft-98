@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import HomeScenes from "@/components/home-scenes/HomeScenes";
+import HomeBackdrop from "@/components/home-scenes/HomeBackdrop";
 import GameSystemsSection from "@/components/GameSystemsSection";
 import CampaignsSection from "@/components/CampaignsSection";
 import Footer from "@/components/Footer";
@@ -7,7 +8,8 @@ import SEO from "@/components/SEO";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-dark animate-fade-in">
+    <div className="flex min-h-screen flex-col animate-fade-in">
+      <HomeBackdrop />
       <SEO
         title="Aetheria VTT — Table virtuelle Aetheria & Worlds Awakening"
         description="Aetheria VTT : table virtuelle immersive pour Aetheria et Worlds Awakening. Plateau, bestiaire, fiches de personnage, combats et dés en ligne."

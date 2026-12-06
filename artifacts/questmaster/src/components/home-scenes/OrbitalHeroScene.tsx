@@ -125,8 +125,8 @@ export default function OrbitalHeroScene() {
 
   const primaryTo = user ? "/campaigns" : "/sign-up";
   return (
-    <section ref={trackRef} className="hero-orbital" data-simple={simplified} aria-labelledby="hero-title">
-      <div ref={stageRef} className="hero-orbital-stage" data-copy-visible="true" data-stage-active="true" onPointerMove={parallax} onPointerLeave={(event) => {
+    <section ref={trackRef} className="hero-orbital" data-home-scene="portal" data-simple={simplified} aria-labelledby="hero-title">
+      <div ref={stageRef} className="hero-orbital-stage" data-home-stage data-copy-visible="true" data-stage-active="true" onPointerMove={parallax} onPointerLeave={(event) => {
         event.currentTarget.style.setProperty("--hero-px", "0");
         event.currentTarget.style.setProperty("--hero-py", "0");
       }}>

@@ -75,6 +75,13 @@
 - [x] Supprimer les piliers plats et compacter le bloc d'accueil
 - [x] Vérifier 0, 20, 30, 50, 75, 95 % et l'entrée de la scène 2 en 390 × 844
 
+## Suppression des vides sombres entre les scènes d'accueil
+- [x] Fond commun permanent avec halo dont la teinte suit le défilement
+- [x] Transition courte et animée entre les scènes, aucune avant les systèmes
+- [x] Fondus d'entrée et de sortie raccourcis, décor visible jusqu'au bout
+- [x] Vérifier la section systèmes (position fixe, aucun chevauchement)
+- [x] Parcours complet en 390 × 844 : aucune bande vide de plus de 25 %
+
 ## Prototype visuel aventures (demande précédente)
 - [x] Agrandir les artefacts et ajouter le transfert magique réversible, puis vérifier ordinateur et mobile
 - [x] Identifier la section et isoler une variante sans changer les routes ni le fonctionnement

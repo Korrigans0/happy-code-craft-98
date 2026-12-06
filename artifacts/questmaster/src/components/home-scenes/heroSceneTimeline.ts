@@ -12,8 +12,9 @@ export function heroSceneTimeline(progress: number, runeCount: number) {
   return {
     copyOpacity,
     copyInteractive: copyOpacity > .001,
-    storiesOpacity: smoothstep(.34, .38, value) * (1 - smoothstep(.90, .96, value)),
+    // Last fade lasts 6% at most; the decor (stage) stays visible to the end.
+    storiesOpacity: smoothstep(.34, .38, value) * (1 - smoothstep(.94, 1, value)),
     runePosition: clamp01((value - .34) / .56) * (runeCount - 1),
-    stageOpacity: 1 - smoothstep(.90, 1, value),
+    stageOpacity: 1,
   };
 }
