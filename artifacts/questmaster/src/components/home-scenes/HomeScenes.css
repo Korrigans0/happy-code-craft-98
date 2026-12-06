@@ -4,12 +4,12 @@
 .home-scene-transition {
   position: relative;
   z-index: 0;
-  height: 9svh;
+  height: 6svh;
   overflow: hidden;
   pointer-events: none;
   background:
     radial-gradient(ellipse 70% 60% at 50% 50%, hsl(210 40% 80% / .07), transparent 75%),
-    linear-gradient(to bottom, hsl(43 80% 48% / 0), hsl(43 78% 50% / .14) 50%, hsl(43 80% 48% / 0));
+    linear-gradient(to bottom, hsl(43 80% 48% / 0), hsl(43 78% 50% / .07) 50%, hsl(43 80% 48% / 0));
 }
 .home-scene-transition i {
   position: absolute;

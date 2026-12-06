@@ -25,7 +25,7 @@ export function useSimplifiedMotion() {
 // appear as soon as it is on screen and is complete 3.5% into the pinned scroll.
 export function adventureSceneVisibility(rawProgress: number) {
   return {
-    uiOpacity: smoothstep(-.08, .035, rawProgress) * (1 - smoothstep(.94, 1, rawProgress)),
+    uiOpacity: smoothstep(-.25, .035, rawProgress) * (1 - smoothstep(.94, 1, rawProgress)),
     stageOpacity: 1,
   };
 }

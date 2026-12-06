@@ -3,7 +3,8 @@ import { adventureSceneVisibility, blendHues, hystereticRingActive, magnetizeRin
 
 describe("destination scene visibility", () => {
   it("starts showing the interface while the stage enters and completes it by 3.5%", () => {
-    expect(adventureSceneVisibility(-.1).uiOpacity).toBe(0);
+    expect(adventureSceneVisibility(-.3).uiOpacity).toBe(0);
+    expect(adventureSceneVisibility(-.1).uiOpacity).toBeGreaterThan(0);
     expect(adventureSceneVisibility(0).uiOpacity).toBeGreaterThan(0);
     expect(adventureSceneVisibility(.035).uiOpacity).toBe(1);
   });

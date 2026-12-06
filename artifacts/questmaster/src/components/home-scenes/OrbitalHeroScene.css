@@ -2,7 +2,7 @@
 .hero-orbital-stage { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 620px; overflow: hidden; opacity: var(--hero-stage-opacity, 1); }
 .hero-orbital-stage[data-stage-active="false"] { pointer-events: none; visibility: hidden; }
 .hero-orbital-stage[data-copy-visible="false"] .hero-orbital-content { pointer-events: none; visibility: hidden; }
-.hero-orbital-visuals { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); }
+.hero-orbital-visuals { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%); }
 .hero-orbital-bg { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; will-change: transform; transform: translate3d(calc(var(--hero-px, 0) * -14px), calc(var(--hero-py, 0) * -10px - var(--hero-progress) * 34px), 0) scale(calc(1.04 + var(--hero-progress) * .08)); opacity: calc(1 - var(--hero-progress) * .38); }
 .hero-orbital-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, hsl(var(--hero-ink) / .22) 0%, hsl(var(--hero-ink) / .66) 68%, hsl(var(--hero-ink) / .94) 100%); }
 .hero-orbital-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 58%, hsl(var(--hero-hue) 82% 54% / .4), transparent 70%), linear-gradient(to bottom, transparent 42%, hsl(var(--hero-hue) 85% 50% / .25) 100%); }
@@ -45,10 +45,10 @@
 .hero-orbital-pitch { max-width: 40rem; margin: 20px auto 0; font-size: 15px; line-height: 1.65; color: hsl(var(--foreground) / .88); text-shadow: 0 1px 10px hsl(var(--hero-ink)); }
 .hero-orbital-actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .hero-orbital-primary { background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(35 90% 45%) 100%); color: hsl(var(--hero-ink)); }
-.hero-orbital-secondary { border-color: hsl(190 80% 60% / .35); background: hsl(var(--hero-ink) / .45); backdrop-filter: blur(6px); }
+.hero-orbital-secondary { border-color: hsl(190 80% 60% / .35); background: hsl(var(--hero-ink) / .72); }
 .hero-rune-stories { position: absolute; z-index: 5; top: 64%; left: 50%; width: min(560px, calc(100% - 48px)); min-height: 96px; transform: translateX(-50%); text-align: center; opacity: var(--hero-stories-opacity, 0); pointer-events: none; }
-.hero-rune-stories article { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 16px 20px; border: 1px solid hsl(var(--primary) / .28); border-radius: 12px; background: hsl(var(--hero-ink) / .84); opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .16s ease, transform .16s ease; }
-.hero-rune-stories article[data-active="true"] { opacity: 1; transform: translate3d(0, 0, 0); }
+.hero-rune-stories article { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 16px 20px; border: 1px solid hsl(var(--primary) / .28); border-radius: 12px; background: hsl(var(--hero-ink) / .84); opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .12s ease, transform .12s ease; }
+.hero-rune-stories article[data-active="true"] { opacity: 1; transform: translate3d(0, 0, 0); transition: opacity .2s ease .12s, transform .2s ease .12s; }
 .hero-rune-stories span { display: flex; align-items: center; gap: 9px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .hero-rune-stories svg { width: 17px; height: 17px; }
 .hero-rune-stories p { margin-top: 9px; color: hsl(var(--foreground) / .9); font-size: 14px; line-height: 1.65; text-shadow: 0 1px 8px hsl(var(--hero-ink)); }
@@ -71,8 +71,9 @@
 .hero-orbital[data-simple="true"] * { animation: none; }
 @media (max-width: 767px) {
   .hero-orbital { height: 150svh; }
-  .hero-orbital-stage { height: calc(100svh - 112px); min-height: 560px; }
-  .hero-orbit-layer { top: 44%; height: 26%; }
+  .hero-orbital-stage { height: calc(100svh - 112px); min-height: 0; }
+  /* Runes stay faint behind the welcome text and buttons, then come forward. */
+  .hero-orbit-layer { top: 44%; height: 26%; opacity: calc(1 - var(--hero-copy-opacity, 1) * .82); }
   .hero-orbit-ring { width: 88vw; }
   .hero-rune { width: 60px; margin: -24px 0 0 -30px; }
   .hero-rune-glyph { width: 40px; height: 40px; }
