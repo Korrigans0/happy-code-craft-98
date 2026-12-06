@@ -94,6 +94,29 @@
   .hero-rune-circle { width: 110vw; height: 110vw; top: 42%; }
   .hero-orbital[data-simple="true"] .hero-rune-stories { grid-template-columns: 1fr; margin-top: 80px; }
 }
+/* Desktop gets its own readable scale; phone layouts remain unchanged. */
+@media (min-width: 1024px) {
+  .hero-orbital-content h1 { font-size: 112px; }
+  .hero-orbital-vtt { font-size: 36px; }
+  .hero-orbital-tagline span { font-size: 13px; }
+  .hero-orbital-pitch { max-width: 48rem; font-size: 18px; line-height: 1.7; }
+  .hero-orbital-actions a { min-height: 52px; font-size: 16px; padding-inline: 28px; }
+  .hero-rune { width: 104px; margin: -44px 0 0 -52px; }
+  .hero-rune-glyph { width: 72px; height: 72px; }
+  .hero-rune-glyph svg { width: 30px; height: 30px; }
+  .hero-rune-label { font-size: 14px; }
+  .hero-rune-sub { font-size: 12px; }
+  .hero-rune-stories { width: min(680px, calc(100% - 48px)); }
+  .hero-rune-stories article { padding: 20px 24px; }
+  .hero-rune-stories span { font-size: 16px; }
+  .hero-rune-stories p { font-size: 18px; }
+}
+@media (min-width: 1600px) {
+  .hero-orbital-content h1 { font-size: 128px; }
+  .hero-orbital-pitch { max-width: 52rem; font-size: 20px; }
+  .hero-rune-glyph { width: 84px; height: 84px; }
+  .hero-rune-glyph svg { width: 36px; height: 36px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-orbital { height: auto; }
   .hero-orbital * { animation: none !important; transition: none !important; }
