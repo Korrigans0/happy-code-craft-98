@@ -61,6 +61,13 @@
 - [x] Conserver un retour à la version classique et vérifier ordinateur, mobile et liens
 - [x] Publier le site pour rendre la section et le fichier Google accessibles en ligne
 
+## Corrections des scènes d'accueil après test mobile
+- [x] Fondre les teintes et les arrière-plans entre le portail, les destinations et les systèmes
+- [x] Ajouter le décor végétal, la profondeur et les descriptions successives des runes
+- [x] Lisser l'anneau avec inertie, aimantation et hystérésis sans rendus React à chaque défilement
+- [x] Dégager titre et détail sur mobile, retirer les flous animés et vérifier le mode simplifié
+- [x] Tester ordinateur, mobile 390 px, réduction des animations et compilation
+
 ## Prototype visuel aventures (demande précédente)
 - [x] Agrandir les artefacts et ajouter le transfert magique réversible, puis vérifier ordinateur et mobile
 - [x] Identifier la section et isoler une variante sans changer les routes ni le fonctionnement

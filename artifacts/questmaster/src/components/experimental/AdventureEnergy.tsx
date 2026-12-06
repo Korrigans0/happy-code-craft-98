@@ -42,12 +42,14 @@ export function AdventureEnergy({ orbitRef, active, simplified, paused, onArriva
       return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2 };
     };
     const start = head.current ?? center(source);
-    const end = center(target);
+    let end = center(target);
     const id = ++serial.current;
     let frame = 0;
     let began = 0;
     const tick = (now: number) => {
       if (!began) began = now;
+      // Re-read the smoothed ring transforms: the destination is still moving.
+      end = center(target);
       const progress = Math.min(1, (now - began) / 760);
       head.current = interpolate(start, end, progress);
       setFlight({ start, end, progress, id });

@@ -26,7 +26,7 @@ const RING_STEP = (Math.PI * 2) / adventureDestinations.length;
 function layoutRing(orbit: HTMLElement, position: number) {
   const mobile = orbit.clientWidth < 640;
   const rx = Math.min(orbit.clientWidth * (mobile ? .34 : .36), 460);
-  const ry = Math.min(orbit.clientHeight * (mobile ? .28 : .36), 170);
+  const ry = Math.min(orbit.clientHeight * (mobile ? .22 : .36), mobile ? 125 : 170);
   orbit.style.setProperty("--ring-rx", `${rx}px`);
   orbit.style.setProperty("--ring-ry", `${ry}px`);
   orbit.querySelectorAll<HTMLElement>(".adventure-object").forEach((item, index) => {
@@ -74,15 +74,17 @@ export default function AdventureScene({ onCompare }: { onCompare: () => void })
         event.currentTarget.style.setProperty("--pointer-x", "0");
         event.currentTarget.style.setProperty("--pointer-y", "0");
       }}>
-        <img className="adventure-background" src={sanctum} alt="" width={1536} height={1024} loading="lazy" />
-        <div className="adventure-shade" aria-hidden="true" />
-        <div className="adventure-wash adventure-wash--top" aria-hidden="true">
-          {adventureDestinations.map((item) => <i key={item.href} style={{ background: `linear-gradient(to bottom, transparent 0%, hsl(${item.hue} 85% 60% / .34) 13%, hsl(${item.hue} 85% 60% / .12) 26%, transparent 48%)` }} />)}
+        <div className="adventure-visuals">
+          <img className="adventure-background" src={sanctum} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+          <div className="adventure-shade" aria-hidden="true" />
+          <div className="adventure-wash adventure-wash--top" aria-hidden="true">
+            {adventureDestinations.map((item) => <i key={item.href} style={{ background: `linear-gradient(to bottom, transparent 0%, hsl(${item.hue} 85% 60% / .34) 13%, hsl(${item.hue} 85% 60% / .12) 26%, transparent 48%)` }} />)}
+          </div>
+          <div className="adventure-wash adventure-wash--bottom" aria-hidden="true">
+            {adventureDestinations.map((item) => <i key={item.href} style={{ background: `linear-gradient(to top, transparent 0%, hsl(${item.hue} 85% 60% / .32) 14%, hsl(${item.hue} 85% 60% / .11) 28%, transparent 52%)` }} />)}
+          </div>
+          {!simplified && <div className="adventure-dust" aria-hidden="true">{dust.map((style, i) => <i key={i} style={style} />)}</div>}
         </div>
-        <div className="adventure-wash adventure-wash--bottom" aria-hidden="true">
-          {adventureDestinations.map((item) => <i key={item.href} style={{ background: `linear-gradient(to top, transparent 0%, hsl(${item.hue} 85% 60% / .32) 14%, hsl(${item.hue} 85% 60% / .11) 28%, transparent 52%)` }} />)}
-        </div>
-        {!simplified && <div className="adventure-dust" aria-hidden="true">{dust.map((style, i) => <i key={i} style={style} />)}</div>}
         <div className="adventure-comparison"><Button variant="ghost" size="sm" onClick={onCompare}><Columns2 />Version classique</Button></div>
         <header className="adventure-heading">
           <p>Conçu pour vos aventures</p>
