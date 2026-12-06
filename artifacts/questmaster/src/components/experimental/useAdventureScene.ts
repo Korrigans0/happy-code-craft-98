@@ -2,16 +2,33 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
+// Shared reduced-motion / low-memory switch for every home scene.
+export function useSimplifiedMotion() {
+  const [simplified, setSimplified] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const update = () => setSimplified(media.matches || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2));
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return simplified;
+}
+
 // Crossfade weights for the scene colour. Each destination peaks at the centre
 // of its own stretch of the journey and meets the next one at half strength on
 // the boundary, so the top and bottom washes never pop from one tone to another.
-export function useAdventureScene(hues: number[]) {
+// onRing receives a continuous ring position (0 … count-1) for the rotating ring.
+export function useAdventureScene(hues: number[], onRing?: (position: number) => void) {
   const count = hues.length;
   const trackRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef(onRing);
+  ringRef.current = onRing;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [simplified, setSimplified] = useState(false);
+  const simplified = useSimplifiedMotion();
 
   const mix = useCallback((position: number) => {
     const stage = stageRef.current;
@@ -33,15 +50,6 @@ export function useAdventureScene(hues: number[]) {
   }, [count, hues]);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const update = () => setSimplified(media.matches || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2));
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
     if (simplified) return;
     let frame = 0;
     const update = () => {
@@ -54,6 +62,7 @@ export function useAdventureScene(hues: number[]) {
       setActive(Math.min(count - 1, Math.floor(progress * count)));
       stage.style.setProperty("--journey", String(progress));
       mix(progress * count);
+      ringRef.current?.(Math.max(0, Math.min(count - 1, progress * count - .5)));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -66,10 +75,11 @@ export function useAdventureScene(hues: number[]) {
     };
   }, [count, mix, simplified]);
 
-  // Without scroll tracking the washes still follow the selected destination.
+  // Without scroll tracking the washes and the ring follow the selected destination.
   useEffect(() => {
     if (!simplified) return;
     mix(active + .5);
+    ringRef.current?.(active);
   }, [active, mix, simplified]);
 
   const highlight = useCallback((index: number) => {
@@ -83,7 +93,7 @@ export function useAdventureScene(hues: number[]) {
     const stage = stageRef.current;
     if (!track || !stage || simplified) return;
     const travel = track.offsetHeight - stage.offsetHeight;
-    const top = window.scrollY + track.getBoundingClientRect().top - 64 + travel * ((index + .25) / count);
+    const top = window.scrollY + track.getBoundingClientRect().top - 64 + travel * ((index + .5) / count);
     window.scrollTo({ top, behavior: "instant" });
   }, [count, highlight, simplified]);
 

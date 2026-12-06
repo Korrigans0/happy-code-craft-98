@@ -35,8 +35,12 @@ export function AdventureEnergy({ orbitRef, active, simplified, paused, onArriva
     const source = objects[sourceIndex];
     const target = objects[active];
     if (!source || !target) return;
-    // Layout centers stay stable even while the artwork scales and floats.
-    const center = (element: HTMLElement) => ({ x: element.offsetLeft, y: element.offsetTop });
+    // Objects ride a rotating ring, so measure their rendered centres.
+    const box = orbit.getBoundingClientRect();
+    const center = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2 };
+    };
     const start = head.current ?? center(source);
     const end = center(target);
     const id = ++serial.current;

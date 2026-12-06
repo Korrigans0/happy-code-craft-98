@@ -1,6 +1,5 @@
 import Header from "@/components/Header";
-import HeroSection from "@/components/HeroSection";
-import FeaturesSection from "@/components/FeaturesSection";
+import HomeScenes from "@/components/home-scenes/HomeScenes";
 import GameSystemsSection from "@/components/GameSystemsSection";
 import CampaignsSection from "@/components/CampaignsSection";
 import Footer from "@/components/Footer";
@@ -23,8 +22,7 @@ const Index = () => {
       />
       <Header />
       <main className="flex-1">
-        <HeroSection />
-        <FeaturesSection />
+        <HomeScenes />
         <GameSystemsSection />
         <CampaignsSection />
       </main>

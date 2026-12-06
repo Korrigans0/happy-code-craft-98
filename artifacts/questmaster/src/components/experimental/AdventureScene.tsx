@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, Pause, Play, Columns2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,10 +19,44 @@ const dust = Array.from({ length: 18 }, (_, i) => ({
   "--dust-x": `${(i * 37 + 11) % 100}%`, "--dust-y": `${(i * 19 + 7) % 100}%`, "--dust-delay": `${i * -.7}s`,
 } as CSSProperties));
 
+const RING_STEP = (Math.PI * 2) / adventureDestinations.length;
+
+// Places every destination on an ellipse around the crystal: the item whose
+// index matches the ring position sits at the front-bottom, the others recede.
+function layoutRing(orbit: HTMLElement, position: number) {
+  const mobile = orbit.clientWidth < 640;
+  const rx = Math.min(orbit.clientWidth * (mobile ? .34 : .36), 460);
+  const ry = Math.min(orbit.clientHeight * (mobile ? .28 : .36), 170);
+  orbit.style.setProperty("--ring-rx", `${rx}px`);
+  orbit.style.setProperty("--ring-ry", `${ry}px`);
+  orbit.querySelectorAll<HTMLElement>(".adventure-object").forEach((item, index) => {
+    const angle = (index - position) * RING_STEP;
+    const depth = (Math.cos(angle) + 1) / 2;
+    item.style.setProperty("--ring-x", `${(Math.sin(angle) * rx).toFixed(1)}px`);
+    item.style.setProperty("--ring-y", `${(Math.cos(angle) * ry).toFixed(1)}px`);
+    item.style.setProperty("--ring-scale", (.42 + .58 * depth).toFixed(3));
+    item.style.setProperty("--ring-opacity", (.35 + .65 * depth).toFixed(3));
+    item.style.setProperty("--ring-z", String(Math.round(depth * 10) + 1));
+    item.dataset.depth = depth < .5 ? "far" : "near";
+  });
+}
+
 export default function AdventureScene({ onCompare }: { onCompare: () => void }) {
-  const { trackRef, stageRef, active, setActive, select, simplified, paused, setPaused } = useAdventureScene(artifactHues);
-  const selected = adventureDestinations[active];
   const orbitRef = useRef<HTMLElement>(null);
+  const ringPosition = useRef(0);
+  const onRing = useCallback((position: number) => {
+    ringPosition.current = position;
+    if (orbitRef.current) layoutRing(orbitRef.current, position);
+  }, []);
+  const { trackRef, stageRef, active, setActive, select, simplified, paused, setPaused } = useAdventureScene(artifactHues, onRing);
+  const selected = adventureDestinations[active];
+  useEffect(() => {
+    const orbit = orbitRef.current;
+    if (!orbit) return;
+    const observer = new ResizeObserver(() => layoutRing(orbit, ringPosition.current));
+    observer.observe(orbit);
+    return () => observer.disconnect();
+  }, []);
   const [arrived, setArrived] = useState(0);
   const [impact, setImpact] = useState(0);
   const onArrival = useCallback((index: number) => { setArrived(index); setImpact(value => value + 1); }, []);
@@ -63,6 +97,7 @@ export default function AdventureScene({ onCompare }: { onCompare: () => void })
               <span><item.icon size={14} />{item.title}</span>
             </Link>
           ))}
+          <div className="adventure-ring-guide" aria-hidden="true" />
           <AdventureEnergy orbitRef={orbitRef} active={active} simplified={simplified} paused={paused} onArrival={onArrival} />
         </nav>
         <div className="adventure-detail" aria-live="polite" aria-atomic="true">
