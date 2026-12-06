@@ -20,6 +20,14 @@ export function useSimplifiedMotion() {
   return simplified;
 }
 
+export function adventureSceneVisibility(progress: number) {
+  const value = clamp01(progress);
+  return {
+    uiOpacity: smoothstep(0, .08, value) * (1 - smoothstep(.92, .98, value)),
+    stageOpacity: smoothstep(0, .025, value) * (1 - smoothstep(.97, 1, value)),
+  };
+}
+
 export function magnetizeRingPosition(position: number, count: number) {
   const clamped = Math.max(0, Math.min(count - 1, position));
   const lower = Math.floor(clamped);
@@ -98,8 +106,11 @@ export function useAdventureScene(hues: number[], onRing?: (position: number) =>
       const travel = track.offsetHeight - stage.offsetHeight;
       progress = clamp01((64 - track.getBoundingClientRect().top) / Math.max(1, travel));
       target = magnetizeRingPosition(progress * count - .5, count);
+      const visibility = adventureSceneVisibility(progress);
       stage.style.setProperty("--journey", String(progress));
-      stage.style.setProperty("--scene-ui-opacity", (1 - smoothstep(.93, 1, progress)).toFixed(3));
+      stage.style.setProperty("--scene-ui-opacity", visibility.uiOpacity.toFixed(3));
+      stage.style.setProperty("--scene-stage-opacity", visibility.stageOpacity.toFixed(3));
+      stage.dataset.sceneActive = String(visibility.stageOpacity > 0);
       scheduleRender();
     };
     const scheduleRead = () => { if (!readFrame) readFrame = requestAnimationFrame(update); };
@@ -120,6 +131,8 @@ export function useAdventureScene(hues: number[], onRing?: (position: number) =>
     mix(active + .5, (active + .5) / count);
     ringRef.current?.(active);
     stageRef.current?.style.setProperty("--scene-ui-opacity", "1");
+    stageRef.current?.style.setProperty("--scene-stage-opacity", "1");
+    if (stageRef.current) stageRef.current.dataset.sceneActive = "true";
   }, [active, count, mix, simplified]);
 
   const highlight = useCallback((index: number) => {

@@ -68,6 +68,13 @@
 - [x] Dégager titre et détail sur mobile, retirer les flous animés et vérifier le mode simplifié
 - [x] Tester ordinateur, mobile 390 px, réduction des animations et compilation
 
+## Corrections des superpositions des scènes d'accueil
+- [x] Séquencer accueil, pause sans texte et descriptions des runes
+- [x] Séparer les stages avec des zones de dégradé non sticky
+- [x] Faire apparaître puis disparaître toute l'interface de la scène 2
+- [x] Supprimer les piliers plats et compacter le bloc d'accueil
+- [x] Vérifier 0, 20, 30, 50, 75, 95 % et l'entrée de la scène 2 en 390 × 844
+
 ## Prototype visuel aventures (demande précédente)
 - [x] Agrandir les artefacts et ajouter le transfert magique réversible, puis vérifier ordinateur et mobile
 - [x] Identifier la section et isoler une variante sans changer les routes ni le fonctionnement

@@ -1,5 +1,7 @@
 .hero-orbital { --hero-ink: var(--background); --hero-progress: 0; --hero-hue: 197; position: relative; height: 190svh; background: transparent; color: hsl(var(--foreground)); isolation: isolate; }
-.hero-orbital-stage { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 620px; overflow: hidden; }
+.hero-orbital-stage { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 620px; overflow: hidden; opacity: var(--hero-stage-opacity, 1); }
+.hero-orbital-stage[data-stage-active="false"] { pointer-events: none; visibility: hidden; }
+.hero-orbital-stage[data-copy-visible="false"] .hero-orbital-content { pointer-events: none; visibility: hidden; }
 .hero-orbital-visuals { position: absolute; inset: 0; pointer-events: none; mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%); }
 .hero-orbital-bg { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; will-change: transform; transform: translate3d(calc(var(--hero-px, 0) * -14px), calc(var(--hero-py, 0) * -10px - var(--hero-progress) * 34px), 0) scale(calc(1.04 + var(--hero-progress) * .08)); opacity: calc(1 - var(--hero-progress) * .38); }
 .hero-orbital-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, hsl(var(--hero-ink) / .22) 0%, hsl(var(--hero-ink) / .66) 68%, hsl(var(--hero-ink) / .94) 100%); }
@@ -13,11 +15,6 @@
 .hero-rune-circle circle, .hero-rune-circle path { fill: none; stroke: currentColor; stroke-width: .65; stroke-dasharray: 3 8; }
 .hero-rune-circle text { fill: currentColor; font-family: 'Cinzel', serif; font-size: 18px; text-anchor: middle; }
 .hero-rune-circle > * { transform-origin: 250px 250px; animation: hero-rune-wheel 70s linear infinite; }
-.hero-stone { position: absolute; bottom: -7%; width: min(18vw, 220px); height: 92%; opacity: .64; transform: translate3d(0, calc(var(--hero-progress) * -54px), 0); }
-.hero-stone--left { left: -2%; }
-.hero-stone--right { right: -2%; transform: translate3d(0, calc(var(--hero-progress) * -54px), 0) scaleX(-1); }
-.hero-stone-lines, .hero-stone-arch { fill: none; stroke: hsl(190 24% 42% / .2); stroke-width: 2; }
-.hero-stone-arch { stroke-width: 18; stroke: hsl(213 22% 14%); }
 .ivy-vine { --vine-direction: 1; position: absolute; top: -3%; left: -1%; width: min(24vw, 280px); height: 108%; overflow: visible; color: hsl(166 38% 22%); filter: drop-shadow(0 0 8px hsl(185 55% 35% / .24)); transform: translate3d(calc(var(--hero-px, 0) * 10px), calc(var(--hero-progress) * -118px), 0) scaleX(var(--vine-direction)); will-change: transform; }
 .ivy-vine--right { --vine-direction: -1; left: auto; right: -1%; color: hsl(174 40% 24%); }
 .ivy-stems { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
@@ -29,7 +26,7 @@
 .hero-wisps i { position: absolute; left: var(--wisp-x); top: var(--wisp-y); width: 3px; height: 3px; border-radius: 50%; background: hsl(183 90% 76%); box-shadow: 0 0 10px hsl(183 90% 66%); animation: hero-wisp var(--wisp-duration) ease-in-out infinite; animation-delay: var(--wisp-delay); }
 .hero-wisps i:nth-child(3n) { background: hsl(var(--primary)); box-shadow: 0 0 10px hsl(var(--primary)); }
 .hero-floating-runes span { position: absolute; left: calc(12% + var(--floating-index) * 18%); top: calc(24% + var(--floating-index) * 9%); font-family: 'Cinzel', serif; font-size: clamp(17px, 2vw, 28px); color: hsl(var(--primary) / .46); text-shadow: 0 0 16px hsl(var(--primary) / .5); animation: hero-floating-rune 7s ease-in-out infinite; animation-delay: calc(var(--floating-index) * -1.35s); }
-.hero-orbit-layer { position: absolute; left: 0; right: 0; top: 18%; height: 40%; z-index: 3; pointer-events: none; transform: translate3d(calc(var(--hero-px, 0) * 18px), calc(var(--hero-py, 0) * 12px - var(--hero-progress) * 60px), 0); }
+.hero-orbit-layer { position: absolute; left: 0; right: 0; top: 32%; height: 38%; z-index: 3; pointer-events: none; transform: translate3d(calc(var(--hero-px, 0) * 18px), calc(var(--hero-py, 0) * 12px - var(--hero-progress) * 60px), 0); }
 .hero-orbit-ring { position: absolute; left: 50%; top: 50%; width: min(80vw, 1040px); height: min(28%, 240px); transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid hsl(var(--primary) / .18); box-shadow: 0 0 40px hsl(var(--primary) / .1), inset 0 0 40px hsl(var(--magic-violet) / .1); opacity: calc(.8 - var(--hero-progress) * .35); }
 .hero-rune { --rune: var(--rune-hue) 80% 62%; position: absolute; left: 50%; top: 50%; width: 76px; margin: -30px 0 0 -38px; display: flex; flex-direction: column; align-items: center; gap: 4px; will-change: transform; }
 .hero-rune-glyph { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid hsl(var(--rune) / .5); background: radial-gradient(circle, hsl(var(--rune) / .3) 0%, hsl(var(--hero-ink) / .7) 100%); box-shadow: 0 0 22px hsl(var(--rune) / .45), inset 0 0 14px hsl(var(--rune) / .2); color: hsl(var(--rune)); }
@@ -37,7 +34,7 @@
 .hero-rune-glyph svg { width: 22px; height: 22px; }
 .hero-rune-label { font-family: 'Cinzel', serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--foreground)); text-shadow: 0 1px 6px hsl(var(--hero-ink)); }
 .hero-rune-sub { font-size: 10px; color: hsl(var(--muted-foreground)); }
-.hero-orbital-content { position: relative; z-index: 6; max-width: 64rem; margin: 0 auto; padding: 9vh 16px 0; text-align: center; will-change: transform, opacity; transform: translate3d(0, var(--hero-copy-y, 0px), 0); opacity: var(--hero-copy-opacity, 1); }
+.hero-orbital-content { position: relative; z-index: 6; max-width: 64rem; margin: 0 auto; padding: 7vh 16px 0; text-align: center; display: flex; flex-direction: column; align-items: center; will-change: transform, opacity; transform: translate3d(0, var(--hero-copy-y, 0px), 0); opacity: var(--hero-copy-opacity, 1); }
 .hero-orbital-tagline { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 22px; color: hsl(var(--primary) / .8); }
 .hero-orbital-tagline i { height: 1px; width: 64px; background: linear-gradient(90deg, transparent, hsl(var(--primary))); }
 .hero-orbital-tagline i:last-child { transform: scaleX(-1); }
@@ -45,12 +42,12 @@
 .hero-orbital-tagline span { font-family: 'Cinzel', serif; font-size: 11px; text-transform: uppercase; letter-spacing: .35em; }
 .hero-orbital-content h1 { font-size: clamp(48px, 9vw, 96px); font-weight: 700; letter-spacing: .04em; line-height: 1.05; filter: drop-shadow(0 4px 18px hsl(var(--hero-ink))); }
 .hero-orbital-vtt { margin-top: 4px; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: .4em; background: linear-gradient(90deg, hsl(190 95% 75%), hsl(var(--magic-violet))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.hero-orbital-pitch { max-width: 40rem; margin: 30vh auto 0; font-size: 15px; line-height: 1.7; color: hsl(var(--foreground) / .88); text-shadow: 0 1px 10px hsl(var(--hero-ink)); }
-.hero-orbital-actions { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.hero-orbital-pitch { max-width: 40rem; margin: 20px auto 0; font-size: 15px; line-height: 1.65; color: hsl(var(--foreground) / .88); text-shadow: 0 1px 10px hsl(var(--hero-ink)); }
+.hero-orbital-actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .hero-orbital-primary { background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(35 90% 45%) 100%); color: hsl(var(--hero-ink)); }
 .hero-orbital-secondary { border-color: hsl(190 80% 60% / .35); background: hsl(var(--hero-ink) / .45); backdrop-filter: blur(6px); }
-.hero-rune-stories { position: absolute; z-index: 5; top: 56%; left: calc(50% + 150px); width: min(320px, 31vw); opacity: var(--hero-stories-opacity, 0); pointer-events: none; }
-.hero-rune-stories article { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 18px 20px; border-left: 1px solid hsl(var(--primary) / .5); background: linear-gradient(90deg, hsl(var(--hero-ink) / .78), transparent); opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity .35s ease, transform .35s ease; }
+.hero-rune-stories { position: absolute; z-index: 5; top: 64%; left: 50%; width: min(560px, calc(100% - 48px)); min-height: 96px; transform: translateX(-50%); text-align: center; opacity: var(--hero-stories-opacity, 0); pointer-events: none; }
+.hero-rune-stories article { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 16px 20px; border: 1px solid hsl(var(--primary) / .28); border-radius: 12px; background: hsl(var(--hero-ink) / .84); opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .16s ease, transform .16s ease; }
 .hero-rune-stories article[data-active="true"] { opacity: 1; transform: translate3d(0, 0, 0); }
 .hero-rune-stories span { display: flex; align-items: center; gap: 9px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .hero-rune-stories svg { width: 17px; height: 17px; }
@@ -68,31 +65,30 @@
 .hero-orbital[data-simple="true"] .hero-orbital-visuals { mask-image: none; -webkit-mask-image: none; }
 .hero-orbital[data-simple="true"] .hero-orbital-content { opacity: 1; transform: none; }
 .hero-orbital[data-simple="true"] .hero-orbit-layer { opacity: .32; transform: none; }
-.hero-orbital[data-simple="true"] .hero-rune-stories { position: relative; inset: auto; width: min(900px, calc(100% - 32px)); margin: 110px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; opacity: 1; }
+.hero-orbital[data-simple="true"] .hero-rune-stories { position: relative; inset: auto; width: min(900px, calc(100% - 32px)); margin: 110px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; opacity: 1; transform: none; }
 .hero-orbital[data-simple="true"] .hero-rune-stories article { position: relative; opacity: 1; transform: none; }
 .hero-orbital[data-simple="true"] .hero-orbital-hint { display: none; }
 .hero-orbital[data-simple="true"] * { animation: none; }
 @media (max-width: 767px) {
   .hero-orbital { height: 150svh; }
   .hero-orbital-stage { height: calc(100svh - 112px); min-height: 560px; }
-  .hero-orbit-layer { top: 17%; height: 34%; }
+  .hero-orbit-layer { top: 44%; height: 26%; }
   .hero-orbit-ring { width: 88vw; }
   .hero-rune { width: 60px; margin: -24px 0 0 -30px; }
   .hero-rune-glyph { width: 40px; height: 40px; }
   .hero-rune-glyph svg { width: 18px; height: 18px; }
   .hero-rune-label { font-size: 9px; }
   .hero-rune-sub { display: none; }
-  .hero-orbital-content { padding-top: 6vh; }
+  .hero-orbital-content { padding-top: 3vh; }
   .hero-orbital-tagline { gap: 8px; margin-bottom: 14px; }
   .hero-orbital-tagline i { width: 28px; }
   .hero-orbital-tagline span { font-size: 9px; letter-spacing: .25em; }
-  .hero-orbital-pitch { margin-top: 18vh; font-size: 13px; }
+  .hero-orbital-pitch { margin-top: 18px; font-size: 13px; line-height: 1.55; }
   .hero-orbital-actions { flex-direction: column; align-items: center; gap: 10px; }
-  .hero-rune-stories { top: 49%; left: 24px; right: 24px; width: auto; text-align: center; }
-  .hero-rune-stories article { padding: 16px 12px; border-left: 0; border-top: 1px solid hsl(var(--primary) / .4); background: linear-gradient(to bottom, hsl(var(--hero-ink) / .7), transparent); }
+  .hero-rune-stories { top: 64%; left: 24px; right: 24px; width: auto; transform: none; }
+  .hero-rune-stories article { padding: 14px 12px; background: hsl(var(--hero-ink) / .86); }
   .hero-rune-stories span { justify-content: center; }
   .hero-rune-stories p { font-size: 13px; }
-  .hero-stone { width: 30vw; opacity: .48; }
   .ivy-vine { width: 42vw; }
   .hero-rune-circle { width: 110vw; height: 110vw; top: 42%; }
   .hero-orbital[data-simple="true"] .hero-rune-stories { grid-template-columns: 1fr; margin-top: 80px; }

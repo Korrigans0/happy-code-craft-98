@@ -70,7 +70,7 @@ export default function AdventureScene({ onCompare }: { onCompare: () => void })
 
   return (
     <section ref={trackRef} id="aventures" className="adventure-experiment" data-tone={selected.tone} data-simple={simplified} data-paused={paused} aria-labelledby="adventure-title">
-      <div ref={stageRef} className="adventure-stage" onPointerMove={parallax} onPointerLeave={(event) => {
+      <div ref={stageRef} className="adventure-stage" data-scene-active="false" onPointerMove={parallax} onPointerLeave={(event) => {
         event.currentTarget.style.setProperty("--pointer-x", "0");
         event.currentTarget.style.setProperty("--pointer-y", "0");
       }}>

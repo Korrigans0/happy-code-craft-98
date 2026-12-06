@@ -1,5 +1,20 @@
 import { describe, expect, it } from "bun:test";
-import { hystereticRingActive, magnetizeRingPosition } from "./useAdventureScene";
+import { adventureSceneVisibility, hystereticRingActive, magnetizeRingPosition } from "./useAdventureScene";
+
+describe("destination scene visibility", () => {
+  it("fades the complete interface in during the first 8%", () => {
+    expect(adventureSceneVisibility(0).uiOpacity).toBe(0);
+    expect(adventureSceneVisibility(.04).uiOpacity).toBeGreaterThan(0);
+    expect(adventureSceneVisibility(.04).uiOpacity).toBeLessThan(1);
+    expect(adventureSceneVisibility(.08).uiOpacity).toBe(1);
+  });
+
+  it("hides the interface and then the stage before the next section", () => {
+    expect(adventureSceneVisibility(.92).uiOpacity).toBe(1);
+    expect(adventureSceneVisibility(.98).uiOpacity).toBe(0);
+    expect(adventureSceneVisibility(1).stageOpacity).toBe(0);
+  });
+});
 
 describe("destination ring motion", () => {
   it("keeps exact destinations fixed and slows near each integer", () => {

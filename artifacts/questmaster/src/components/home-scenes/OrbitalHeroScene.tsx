@@ -8,6 +8,7 @@ import MagicParticles from "@/components/fantasy/MagicParticles";
 import MistOverlay from "@/components/fantasy/MistOverlay";
 import { useSimplifiedMotion } from "@/components/experimental/useAdventureScene";
 import HeroDecor from "./HeroDecor";
+import { clamp01, heroSceneTimeline, smoothstep } from "./heroSceneTimeline";
 import "./OrbitalHeroScene.css";
 
 const RUNES = [
@@ -18,11 +19,6 @@ const RUNES = [
 ];
 const BASE_SPEED = 0.12;
 const STEP = (Math.PI * 2) / RUNES.length;
-const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-const smoothstep = (from: number, to: number, value: number) => {
-  const t = clamp01((value - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
 
 function placeRunes(layer: HTMLElement, angle: number, focusPosition: number, focus: number) {
   const mobile = layer.clientWidth < 640;
@@ -60,6 +56,9 @@ export default function OrbitalHeroScene() {
       stage.style.setProperty("--hero-progress", "0");
       stage.style.setProperty("--hero-copy-opacity", "1");
       stage.style.setProperty("--hero-stories-opacity", "1");
+      stage.style.setProperty("--hero-stage-opacity", "1");
+      stage.dataset.copyVisible = "true";
+      stage.dataset.stageActive = "true";
       return;
     }
     let progress = 0;
@@ -72,8 +71,9 @@ export default function OrbitalHeroScene() {
     const readScroll = () => {
       const travel = track.offsetHeight - stage.offsetHeight;
       progress = clamp01((64 - track.getBoundingClientRect().top) / Math.max(1, travel));
-      runePosition = clamp01((progress - .3) / .62) * (RUNES.length - 1);
-      focus = smoothstep(.24, .36, progress);
+      const timeline = heroSceneTimeline(progress, RUNES.length);
+      runePosition = timeline.runePosition;
+      focus = smoothstep(.30, .34, progress);
       const nextActive = Math.max(0, Math.min(RUNES.length - 1, Math.round(runePosition)));
       if (nextActive !== activeRef.current) {
         activeRef.current = nextActive;
@@ -81,9 +81,12 @@ export default function OrbitalHeroScene() {
       }
       stage.style.setProperty("--hero-progress", progress.toFixed(4));
       stage.style.setProperty("--hero-hue", (197 + (43 - 197) * smoothstep(.66, 1, progress)).toFixed(1));
-      stage.style.setProperty("--hero-copy-opacity", (1 - smoothstep(.22, .47, progress)).toFixed(3));
-      stage.style.setProperty("--hero-copy-y", `${(-70 * smoothstep(.18, .55, progress)).toFixed(1)}px`);
-      stage.style.setProperty("--hero-stories-opacity", (smoothstep(.28, .38, progress) * (1 - smoothstep(.95, 1, progress))).toFixed(3));
+      stage.style.setProperty("--hero-copy-opacity", timeline.copyOpacity.toFixed(3));
+      stage.style.setProperty("--hero-copy-y", `${(-36 * smoothstep(.15, .30, progress)).toFixed(1)}px`);
+      stage.style.setProperty("--hero-stories-opacity", timeline.storiesOpacity.toFixed(3));
+      stage.style.setProperty("--hero-stage-opacity", timeline.stageOpacity.toFixed(3));
+      stage.dataset.copyVisible = String(timeline.copyInteractive);
+      stage.dataset.stageActive = String(timeline.stageOpacity > 0);
     };
     const tick = (now: number) => {
       const delta = last ? Math.min(.05, (now - last) / 1000) : 0;
@@ -123,7 +126,7 @@ export default function OrbitalHeroScene() {
   const primaryTo = user ? "/campaigns" : "/sign-up";
   return (
     <section ref={trackRef} className="hero-orbital" data-simple={simplified} aria-labelledby="hero-title">
-      <div ref={stageRef} className="hero-orbital-stage" onPointerMove={parallax} onPointerLeave={(event) => {
+      <div ref={stageRef} className="hero-orbital-stage" data-copy-visible="true" data-stage-active="true" onPointerMove={parallax} onPointerLeave={(event) => {
         event.currentTarget.style.setProperty("--hero-px", "0");
         event.currentTarget.style.setProperty("--hero-py", "0");
       }}>
