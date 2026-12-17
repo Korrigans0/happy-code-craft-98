@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { buildDiscordSessionDraft, campaignJoinUrl, canCancelDiscordSession, discordStatusBadge, parisLocalToUtc } from "./discordSessions";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
-const form = (over = {}) => ({ game: "Glyphes", startsAt: "2027-01-15T20:30", maxPlayers: "", description: "", ...over });
+const form = (over = {}) => ({ game: "Glyphes", startsAt: "2027-01-15T20:30", maxPlayers: "", description: "", serverCode: "", ...over });
 
 describe("Discord session planning", () => {
   test("the date field is read as Paris time and stored in UTC (winter and summer)", () => {
@@ -25,6 +25,13 @@ describe("Discord session planning", () => {
   });
   test("the description is limited to 1000 characters", () => {
     expect(buildDiscordSessionDraft(form({ description: "x".repeat(1001) }), NOW)).toHaveProperty("error");
+  });
+  test("the partner server code is optional, trimmed and limited to 100 characters", () => {
+    expect(buildDiscordSessionDraft(form(), NOW)).toMatchObject({ draft: { discord_server_code: null } });
+    expect(buildDiscordSessionDraft(form({ serverCode: "   " }), NOW)).toMatchObject({ draft: { discord_server_code: null } });
+    expect(buildDiscordSessionDraft(form({ serverCode: "  AETH-123  " }), NOW)).toMatchObject({ draft: { discord_server_code: "AETH-123" } });
+    expect(buildDiscordSessionDraft(form({ serverCode: "x".repeat(100) }), NOW)).toHaveProperty("draft");
+    expect(buildDiscordSessionDraft(form({ serverCode: "x".repeat(101) }), NOW)).toHaveProperty("error");
   });
   test("only pending or announced sessions can be cancelled", () => {
     expect(["pending", "announced"].every(canCancelDiscordSession)).toBe(true);

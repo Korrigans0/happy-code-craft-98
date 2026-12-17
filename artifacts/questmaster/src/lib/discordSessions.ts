@@ -5,6 +5,9 @@ export const DISCORD_SESSION_TIMEZONE = "Europe/Paris";
 export const DISCORD_GAME_MAX_LENGTH = 100;
 export const DISCORD_DESCRIPTION_MAX_LENGTH = 1000;
 export const DISCORD_ORGANIZER_MAX_LENGTH = 80;
+export const DISCORD_SERVER_CODE_MAX_LENGTH = 100;
+/** Remembers the last partner server code typed on this device. */
+export const DISCORD_SERVER_CODE_STORAGE_KEY = "aetheria:discord-server-code";
 export const DISCORD_MIN_PLAYERS = 1;
 export const DISCORD_MAX_PLAYERS = 50;
 /** Public address announced on Discord, never a preview address. */
@@ -24,6 +27,8 @@ export interface DiscordSession {
   status: DiscordSessionStatus;
   discord_url: string | null;
   error_message: string | null;
+  /** True when the announcement targets a partner server; the code itself is never kept in the UI. */
+  has_partner_server: boolean;
 }
 
 export type DiscordStatusTone = "waiting" | "success" | "muted" | "danger";
@@ -80,6 +85,7 @@ export interface DiscordSessionForm {
   startsAt: string;
   maxPlayers: string;
   description: string;
+  serverCode: string;
 }
 
 export interface DiscordSessionDraft {
@@ -87,6 +93,7 @@ export interface DiscordSessionDraft {
   starts_at: string;
   max_players: number | null;
   description: string | null;
+  discord_server_code: string | null;
 }
 
 /** Validates the dialog; returns the row to insert or the message to show. */
@@ -110,5 +117,14 @@ export function buildDiscordSessionDraft(
   if (description.length > DISCORD_DESCRIPTION_MAX_LENGTH) {
     return { error: `La description ne peut pas dépasser ${DISCORD_DESCRIPTION_MAX_LENGTH} caractères.` };
   }
-  return { draft: { game, starts_at: start.toISOString(), max_players: maxPlayers, description: description || null } };
+  const serverCode = form.serverCode.trim();
+  if (serverCode.length > DISCORD_SERVER_CODE_MAX_LENGTH) {
+    return { error: `Le code serveur Discord ne peut pas dépasser ${DISCORD_SERVER_CODE_MAX_LENGTH} caractères.` };
+  }
+  return {
+    draft: {
+      game, starts_at: start.toISOString(), max_players: maxPlayers,
+      description: description || null, discord_server_code: serverCode || null,
+    },
+  };
 }

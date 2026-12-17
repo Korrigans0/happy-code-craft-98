@@ -12,7 +12,7 @@ const DEFAULT_LIST_STATUSES = ['pending', 'cancel_requested']
 const MAX_LIST = 100
 const MAX_FAILED_AUTH_PER_HOUR = 20
 const COLUMNS =
-  'id, campaign_id, game, starts_at, max_players, description, join_url, organizer_name, status, discord_url, discord_message_id, error_message, created_at, updated_at'
+  'id, campaign_id, game, starts_at, max_players, description, join_url, organizer_name, status, discord_server_code, discord_url, discord_message_id, error_message, created_at, updated_at'
 
 const UpdateSchema = z.object({
   id: z.string().uuid(),

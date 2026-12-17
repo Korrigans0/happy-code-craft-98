@@ -1306,6 +1306,7 @@ export type Database = {
           created_by: string
           description: string | null
           discord_message_id: string | null
+          discord_server_code: string | null
           discord_url: string | null
           error_message: string | null
           game: string
@@ -1324,6 +1325,7 @@ export type Database = {
           created_by?: string
           description?: string | null
           discord_message_id?: string | null
+          discord_server_code?: string | null
           discord_url?: string | null
           error_message?: string | null
           game: string
@@ -1341,6 +1343,7 @@ export type Database = {
           created_by?: string
           description?: string | null
           discord_message_id?: string | null
+          discord_server_code?: string | null
           discord_url?: string | null
           error_message?: string | null
           game?: string

@@ -7,6 +7,7 @@ import { useRealtimeChannel } from "@/hooks/useRealtimeChannel";
 import { profilesApi } from "@/lib/api";
 import { toFriendlyMessage } from "@/lib/friendly-errors";
 import { toast } from "@/hooks/use-toast";
+import { readStorage, removeStorage, writeStorage } from "@/lib/safeStorage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,14 +22,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import {
   buildDiscordSessionDraft, campaignJoinUrl, canCancelDiscordSession, discordStatusBadge, formatParisDateTime,
   DISCORD_DESCRIPTION_MAX_LENGTH, DISCORD_GAME_MAX_LENGTH, DISCORD_MAX_PLAYERS, DISCORD_MIN_PLAYERS,
-  DISCORD_ORGANIZER_MAX_LENGTH, type DiscordSession, type DiscordSessionForm, type DiscordStatusTone,
+  DISCORD_ORGANIZER_MAX_LENGTH, DISCORD_SERVER_CODE_MAX_LENGTH, DISCORD_SERVER_CODE_STORAGE_KEY, type DiscordSession, type DiscordSessionForm, type DiscordStatusTone,
 } from "@/lib/discordSessions";
 
 const TABLE = "discord_sessions";
 // The app-side generated types predate this table; rows are typed by DiscordSession.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const discordTable = () => (supabase as any).from(TABLE);
-const LIST_COLUMNS = "id, campaign_id, game, starts_at, max_players, description, status, discord_url, error_message";
+const LIST_COLUMNS = "id, campaign_id, game, starts_at, max_players, description, status, discord_url, error_message, discord_server_code";
 const LIST_LIMIT = 50;
 
 const TONE_CLASSES: Record<DiscordStatusTone, string> = {
@@ -43,7 +44,10 @@ interface DiscordSessionsProps {
   campaignTitle: string;
 }
 
-const emptyForm = (game: string): DiscordSessionForm => ({ game, startsAt: "", maxPlayers: "", description: "" });
+const emptyForm = (game: string): DiscordSessionForm => ({
+  game, startsAt: "", maxPlayers: "", description: "",
+  serverCode: (readStorage(DISCORD_SERVER_CODE_STORAGE_KEY) ?? "").slice(0, DISCORD_SERVER_CODE_MAX_LENGTH),
+});
 
 /** GM-only: plan sessions announced on Discord by the external bot. */
 const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) => {
@@ -69,7 +73,9 @@ const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) =>
         .select(LIST_COLUMNS).eq("campaign_id", campaignId)
         .order("starts_at", { ascending: true }).order("id", { ascending: true }).limit(LIST_LIMIT);
       if (error) throw error;
-      return (data ?? []) as DiscordSession[];
+      // The partner code is reduced to a flag so it never reaches the rendered list.
+      return ((data ?? []) as Array<Omit<DiscordSession, "has_partner_server"> & { discord_server_code: string | null }>)
+        .map(({ discord_server_code, ...row }) => ({ ...row, has_partner_server: !!discord_server_code }));
     },
   });
 
@@ -94,6 +100,9 @@ const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) =>
         organizer_name: organizer,
       });
       if (error) throw error;
+      const code = result.draft.discord_server_code;
+      if (code) writeStorage(DISCORD_SERVER_CODE_STORAGE_KEY, code);
+      else removeStorage(DISCORD_SERVER_CODE_STORAGE_KEY);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
@@ -154,7 +163,12 @@ const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) =>
             return (
               <div key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/60 bg-background/40 p-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{session.game}</p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                    <span className="min-w-0 truncate">{session.game}</span>
+                    {session.has_partner_server && (
+                      <Badge variant="outline" className="shrink-0 border-accent/40 bg-accent/10 text-[10px] text-foreground">Serveur partenaire</Badge>
+                    )}
+                  </p>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><CalendarClock className="h-3 w-3" />{formatParisDateTime(session.starts_at)} (heure de Paris)</span>
                     <span className="flex items-center gap-1"><Users className="h-3 w-3" />{session.max_players ? `${session.max_players} place${session.max_players > 1 ? "s" : ""}` : "Places libres"}</span>
@@ -185,7 +199,7 @@ const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) =>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90svh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Planifier une session Discord</DialogTitle>
             <DialogDescription>La session sera annoncée sur Discord avec un lien vers cette campagne.</DialogDescription>
@@ -216,6 +230,17 @@ const DiscordSessions = ({ campaignId, campaignTitle }: DiscordSessionsProps) =>
               <Label htmlFor="discord-description">Description (optionnelle)</Label>
               <Textarea id="discord-description" rows={3} value={form.description} onChange={setField("description")} maxLength={DISCORD_DESCRIPTION_MAX_LENGTH} />
               <p className="text-right text-xs text-muted-foreground">{form.description.length} / {DISCORD_DESCRIPTION_MAX_LENGTH}</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="discord-server-code">Code serveur Discord (optionnel)</Label>
+              <Input
+                id="discord-server-code" value={form.serverCode} onChange={setField("serverCode")}
+                maxLength={DISCORD_SERVER_CODE_MAX_LENGTH} autoComplete="off" spellCheck={false}
+                aria-describedby="discord-server-code-help"
+              />
+              <p id="discord-server-code-help" className="text-xs text-muted-foreground">
+                Laisse vide pour utiliser le serveur Discord par défaut d'Aetheria. Pour envoyer l'annonce sur un autre serveur, demande à un admin de ce serveur de taper la commande /config avec l'option code_aetheria, puis colle ici le code qu'il reçoit.
+              </p>
             </div>
             {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
             <DialogFooter>
