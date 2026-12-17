@@ -1299,6 +1299,69 @@ export type Database = {
         }
         Relationships: []
       }
+      discord_sessions: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          discord_message_id: string | null
+          discord_url: string | null
+          error_message: string | null
+          game: string
+          id: string
+          join_url: string | null
+          max_players: number | null
+          organizer_name: string | null
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          discord_message_id?: string | null
+          discord_url?: string | null
+          error_message?: string | null
+          game: string
+          id?: string
+          join_url?: string | null
+          max_players?: number | null
+          organizer_name?: string | null
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          discord_message_id?: string | null
+          discord_url?: string | null
+          error_message?: string | null
+          game?: string
+          id?: string
+          join_url?: string | null
+          max_players?: number | null
+          organizer_name?: string | null
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discord_sessions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       edge_rate_limits: {
         Row: {
           bucket: string

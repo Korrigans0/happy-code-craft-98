@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import SessionAgenda from "./SessionAgenda";
+import DiscordSessions from "./DiscordSessions";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Calendar, CheckCircle, Clock, Edit, Trash2, Play, Bell, MailCheck, Sparkles, Loader2 } from "lucide-react";
 import { generateSessionRecap } from "@/lib/ai/generation";
@@ -22,9 +23,10 @@ import { toFriendlyMessage } from "@/lib/friendly-errors";
 interface CampaignSessionsProps {
   campaignId: string;
   isGM: boolean;
+  campaignTitle?: string;
 }
 
-const CampaignSessions = ({ campaignId, isGM }: CampaignSessionsProps) => {
+const CampaignSessions = ({ campaignId, isGM, campaignTitle = "" }: CampaignSessionsProps) => {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<any>(null);
@@ -252,6 +254,8 @@ const CampaignSessions = ({ campaignId, isGM }: CampaignSessionsProps) => {
           </Dialog>
         )}
       </div>
+
+      {isGM && <DiscordSessions campaignId={campaignId} campaignTitle={campaignTitle} />}
 
       <ScrollArea className="h-[calc(100vh-350px)]">
         <div className="space-y-3 pr-4">

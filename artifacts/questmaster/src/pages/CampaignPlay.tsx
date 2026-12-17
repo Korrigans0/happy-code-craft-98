@@ -366,7 +366,7 @@ const CampaignPlay = () => {
                 <CampaignChat campaignId={id!} isGM={isGM} />
               </TabsContent>
               <TabsContent value="sessions" className="m-0 h-full">
-                <CampaignSessions campaignId={id!} isGM={isGM} />
+                <CampaignSessions campaignId={id!} isGM={isGM} campaignTitle={campaign.title} />
               </TabsContent>
               {isGM && (
                 <TabsContent value="prep" className="m-0 h-full">

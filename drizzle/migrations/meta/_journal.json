@@ -64,6 +64,13 @@
       "when": 1794936754392,
       "tag": "0008_character_change_log",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797544722410,
+      "tag": "0009_create_discord_sessions",
+      "breakpoints": true
     }
   ]
 }
