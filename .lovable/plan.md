@@ -1,139 +1,128 @@
-# Audit Aetheria VTT et feuille de route jusqu'au 31 mars 2027
+# Plan de chantier Aetheria VTT jusqu'au 31 mars 2027
 
-Version révisée le 18/12/2026 après rectification du client. Audit en lecture seule : aucun code, donnée, réglage ou publication modifié ; aucun commit.
+Version 3 du 18/12/2026, après les nouvelles priorités du propriétaire. Audit en lecture seule : aucun code, donnée, réglage, migration ou publication modifié ; aucun commit. Seul ce document a changé.
 
-## 1. Résumé exécutif
+## 1. Cadre
 
-Le site est un vrai VTT en service, non simulé : 361 fichiers source, 66 000 lignes, 19 fonctions serveur, 150 tests unitaires qui passent.
+Priorités fixées par le propriétaire :
+1. Construire Aetheria comme système complet et jouable.
+2. Dédoublonner le Codex D&D, après inventaire et preuve.
+3. Préserver Glyphes (référence de qualité) et Le Héraut.
 
-**Confirmé par le client :** le site fonctionne bien pour D&D 5e et Glyphes, les deux systèmes réellement travaillés à ce jour. Ils forment le socle à préserver. Le faible volume de données ne dit rien de leur qualité, et je retire cette conclusion de la première version.
+Chaque affirmation porte sa nature :
+- **[P]** confirmé par le propriétaire.
+- **[C]** observé dans le code ou la base ce jour.
+- **[T]** test exécuté ce jour.
+- **[H]** hypothèse.
+- **[NT]** non testé.
 
-**Vérifié techniquement :** le lien entre le site et le bot Discord « Le Héraut » fonctionne de bout en bout (détail en section 3).
+## 2. État des systèmes
 
-Ce qui reste à faire pour une version prête fin mars :
-
-1. **Protéger le socle** par des contrôles de non-régression avant tout autre chantier.
-2. **Durcir les droits du plateau côté serveur**, pour tous les systèmes, sans changer l'expérience actuelle.
-3. **Amener Aetheria, Worlds Awakening et Homebrew au niveau du socle.** Pathfinder 2e n'a aucun fichier.
-4. **Créer un espace d'essai** : aujourd'hui l'aperçu et le site publié partagent la même base.
-
-## 2. État par domaine
-
-Colonne « Client » : ce que le client confirme. Colonne « Technique » : ce que j'ai vérifié moi-même. T = test exécuté ce jour, D = donnée réelle observée, S = lecture du code seulement.
-
-| Domaine | Client | Technique | Preuves | Point d'attention |
-|---|---|---|---|---|
-| D&D 5e | Fonctionne bien | S, D | `Dnd5eSheet`, 115 monstres, 209 sorts, 194 objets, 3 campagnes | Aucun test automatique propre à D&D |
-| Glyphes | Fonctionne bien | T, D | 5 fichiers de tests, 18 personnages, essais à trois comptes notés dans `roadmap.md` | Publication des derniers correctifs en attente |
-| Plateau, zoom, jetons | Fonctionne bien (D&D, Glyphes) | S | `CampaignTabletop.tsx`, `useMapZoom` | Fichier de 5 315 lignes, 19 erreurs de types |
-| Temps réel | Fonctionne bien | T partiel | fusion des jetons testée, 7 tables diffusées | La table des fiches n'est pas diffusée : écoute de fiche inopérante (ligne 408), à confirmer en session |
-| Campagnes, invitations | Fonctionne bien | S | `Campaigns`, `JoinCampaign`, quotas par déclencheurs | 2 campagnes au système « Autre », hors registre |
-| Rôles et permissions | — | S, D | droits d'écran (`usePermissions`) ; colonnes MJ protégées par déclencheur | Jetons et dessins modifiables par tout membre ; jetons cachés et murs envoyés aux joueurs |
-| Brouillard, murs, portes, lumières, vision | Fonctionne bien | S | `useWalls`, `useLights`, `visibility-polygon` | Masquage fait dans le navigateur du joueur |
-| Combat, initiative, dés | Fonctionne bien | T partiel | dés 3D partagés testés, `validate_dice_message` | Règles de combat Aetheria non vérifiées |
-| Chat, audio | Fonctionne bien | T partiel | pagination du chat testée, 3 pistes audio | — |
-| Discord, Le Héraut | Fonctionne | D, T, S | voir section 3 | Lien de retour pour un non-membre ; sens Discord vers site |
-| Aetheria | En cours | T | fiche et Codex testés (42 tests) | 4 personnages hors catalogue à préserver ; table des créatures vide |
-| Worlds Awakening | Non travaillé | S, D | 109 créatures, fiche générique | Pas de fiche dédiée |
-| Homebrew | Non travaillé | S | `HomebrewSheet`, système « Personnalisé » | Non vérifié en jeu |
-| Pathfinder 2e | Non développé | S | aucun fichier | Annoncé dans la documentation |
-| TaleSpire / Glyphes | — | T partiel | `src/talespire`, fonction `mcp`, tests de synchronisation, révocation dans le profil | Aucun essai dans TaleSpire ce jour |
-| Boutique | — | S, D | 4 paquets, installation gratuite | Filtre « payant » sans vente possible |
-| Abonnements | — | S, D | Paddle branché, 2 abonnements résiliés | Aucun abonné actif observé |
-| Stockage | — | D | 6 espaces, 36 Mo, quotas serveur | Avatars en accès public |
-| Mobile | — | T | 12 pages publiques sans débordement à 360 px, sauf `/dice` (12 px) | Plateau joueur sur téléphone non exécuté |
-| Performance | Fonctionne bien à l'usage | aucune mesure | — | Grandes cartes à mesurer, sans présumer d'un défaut |
-| Sécurité, sauvegardes, suivi | — | T | toutes les tables protégées, 0 alerte ; analyse approfondie du 04/11 périmée | Pas de suivi d'erreurs automatique ; base de 503 Mo, cause inconnue |
-
-## 3. Flux Discord « Le Héraut »
-
-| Étape | État | Preuve |
+| Système | Statut | Faits |
 |---|---|---|
-| Le MJ planifie depuis l'onglet Sessions | Fonctionnel | `DiscordSessions.tsx`, réservé au MJ ; 8 tests sur la saisie (heure de Paris, limites) |
-| Le site transmet au bot | Fonctionnel | fonction `discord-sessions-bot`, jeton partagé, prise en charge unique |
-| Le bot publie l'annonce | Fonctionnel | donnée du 17/12 : planifiée à 22:32:43, annoncée à 22:33:13, lien et message Discord enregistrés |
-| Le site affiche le statut et le lien Discord | Fonctionnel | statut « Annoncée » reçu en direct |
-| Annulation depuis le site | Fonctionnel | donnée du 17/12 : annonce retirée, statut « Annulée » |
-| Envoi vers un serveur partenaire | Présent, non observé | champ code serveur ; aucune donnée réelle |
-| Lien de retour vers la partie | À compléter | l'annonce pointe vers la page de la campagne, réservée aux membres ; ce n'est pas le lien d'invitation `/join/…`. Parcours d'un non-membre non exécuté |
-| Commande `/partie` et ouverture du fil | Non vérifiable ici | code du bot hors de ce projet |
-| Partie créée depuis Discord visible sur le site | Absent côté site | le bot peut lire et mettre à jour, pas créer |
-| Rappels et statut « Terminée » | Non observé | dépend du bot |
+| Glyphes | Référence à préserver | [P] abouti et fonctionnel. [C] 8 écrans de jeu dédiés, 24 fichiers de règles, 5 fichiers de tests. [T] tests verts. [NT] aucune session rejouée ce jour |
+| D&D 5e | « Fait fonctionner », non abouti | [P] pas une référence. [C] fiche dédiée, Codex à deux sources. [NT] aucun parcours exécuté ; aucun test propre |
+| Aetheria | Priorité n°1, en construction | [C] fiche et Codex présents. [T] 42 tests verts. [C] aucun écran de jeu dédié |
+| Worlds Awakening, Homebrew | Hors priorité | [C] présents, [NT] |
+| Pathfinder 2e | Absent | [C] aucun fichier |
+| Le Héraut | À préserver | [C] annonce et annulation réussies le 17/12 sur données réelles |
 
-Écart relevé : la table des sessions Discord existe en base, mais le dépôt n'en contient pas le fichier de création (70 fichiers, le dernier du 06/10).
+## 3. Aetheria : ce qui existe, ce qui manque
 
-## 4. Parcours de bout en bout
+| Domaine | Existe | Manque |
+|---|---|---|
+| Canon et référentiels | [C][T] 16 peuples classés, 16 classes (6 classiques, 10 avancées), états, réactions, règles de base, royaumes, factions | Arbitrages de lore en attente ; textes sans source à statuer |
+| Création de personnage | [C] formulaire commun, listes Aetheria | [H] répartition de 6 points (3 max) non imposée ; pas de parcours guidé |
+| Fiche et calculs | [C][T] fiche parchemin, défenses et PE calculés, niveau 15, valeurs anciennes préservées | Capacités de classe par niveau ; équipement structuré |
+| Codex | [C][T] peuples, classes, relations de lore ; relations de classes « à définir » | Objets, équipement, capacités, règles consultables, monde et conflits |
+| Bestiaire | [C] écran, fiche de créature, pose sur le plateau | [C] 0 créature en base : contenu à fournir |
+| Jetons liés | [C] jeton de personnage et de créature | Ressources PE et états sur le jeton |
+| Fiche, jeton, MJ | [C] valeurs miroir pour PV et défenses | [C] fiches non diffusées en direct ; [NT] délai réel |
+| Combat, initiative, ressources | [C] initiative et combat communs | Attaque d20 contre défense, réussite partielle, réduction d'armure, coût en PE, surcharge, réactions |
+| Jets | [C] dés 3D partagés, macros | Jets lancés depuis la fiche avec la bonne caractéristique |
+| Campagne, plateau, sauvegarde | [C] communs à tous les systèmes | [NT] parcours complet en Aetheria |
+| Mobile | [T] pages publiques à 360 px | [NT] fiche et plateau joueur en partie |
 
-**Exécutés ce jour :** 12 pages publiques sur ordinateur et à 360 px ; redirection des pages protégées ; tests unitaires 150 sur 150 ; contrôle de types (19 erreurs, toutes dans `CampaignTabletop.tsx`).
+Aucun contenu ne sera inventé : capacités, créatures et objets viennent du propriétaire.
 
-**Non exécutés :** compte, campagne, invitation, personnage, partie, combat, reprise, rôles MJ et PJ, mobile en jeu. Motif : chacun crée des données dans la base du site publié, ce que la consigne interdit. Pour D&D et Glyphes, l'état « fonctionne » repose sur la confirmation du client, non sur un essai de ma part.
+## 4. Feuille de route
 
-## 5. Dix risques, par gravité
+| Lot | Dates | Contenu | Critère de sortie |
+|---|---|---|---|
+| A0 Cadrage | 22/12 – 04/01 | Espace d'essai, référence Glyphes enregistrée, recette D&D, inventaire des règles Aetheria disponibles, rapport de doublons D&D | Parcours Glyphes rejouable ; liste du canon manquant remise |
+| A1 Canon et création | 05/01 – 18/01 | Référentiels validés, création guidée avec règles de points, capacités de classe fournies | Créer un personnage valide en moins de 5 min sur téléphone ; création invalide refusée |
+| A2 Fiche, jetons, synchronisation | 19/01 – 01/02 | PE et états sur le jeton, mise à jour en direct, droits serveur sur les jetons | Changement de PV visible MJ et joueur en moins de 2 s ; un joueur ne lit aucun jeton caché |
+| A3 Combat et jets | 02/02 – 22/02 | Attaque, défense, armure, PE, réactions, états, jets depuis la fiche | Combat de 5 tours, 4 PJ et 6 créatures, sans calcul manuel |
+| **MVP Aetheria jouable** | **22/02** | Session réelle de 2 h : 1 MJ, 4 PJ dont 2 sur téléphone | Aucune perte de donnée ; reprise le lendemain à l'identique |
+| A4 Codex et bestiaire | 23/02 – 08/03 | Créatures, objets, règles consultables, monde et conflits | Tout contenu affiché porte une source ; pose d'une créature en 2 gestes |
+| A5 Bêta privée | 09/03 – 22/03 | 3 sessions avec un groupe réel, corrections, mobile, grandes cartes | 200 jetons et 300 murs fluides ; aucun blocage sur 3 sessions |
+| A6 Stabilisation | 23/03 – 31/03 | Gel, régression complète, publication sur accord | Références Glyphes et D&D inchangées |
 
-1. Droits du plateau non garantis par le serveur ; informations cachées lisibles par un joueur averti.
-2. Aucun espace d'essai : toute vérification touche les données réelles.
-3. Socle D&D et Glyphes sans parcours automatisé : une évolution peut le casser sans alerte.
-4. Plateau en un seul fichier de 5 315 lignes, partagé par tous les systèmes.
-5. Écart entre systèmes annoncés et livrés (Pathfinder 2e, fiche Worlds Awakening).
-6. Fiche vers jeton : mise à jour immédiate non assurée par le mécanisme actuel.
-7. Paiement sans abonné actif observé.
-8. Personnages Aetheria hors catalogue à ne jamais écraser.
-9. Dépôt incomplet (migration Discord absente) et restes d'un ancien hébergement.
+En parallèle, sans retarder Aetheria : dédoublonnage D&D (section 6) et compléments du Héraut.
+
+**Faisabilité.** Le MVP du 22/02 est tenable. Le périmètre complet au 31/03 dépend du canon : si capacités, créatures et objets ne sont pas fournis avant le 18/01 et le 22/02, la version de fin mars sortira avec règles et combat complets mais un contenu partiel, et le reste suivra d'ici le 31/05. Pathfinder 2e, Worlds Awakening dédié et boutique payante sont reportés après mars.
+
+## 5. Glyphes en référence, D&D en recette
+
+- **Glyphes** : aucun changement fonctionnel. Un parcours de référence (création, fiche, jeton, combat, confrontation, reprise) est enregistré au lot A0 puis rejoué à la fin de chaque lot. Tout écart bloque le lot.
+- **D&D 5e** : une recette courte de non-régression (ouvrir une fiche, poser un monstre, lancer un jet, consulter le Codex) et un état honnête. Aucune déclaration « terminé ».
+- La partie commune du plateau sert aux trois systèmes : toute modification y est vérifiée sur Glyphes d'abord.
+
+## 6. Chantier séparé : doublons du Codex D&D
+
+**Constat préliminaire, en lecture seule [C] :**
+- Tables locales D&D : 115 monstres, 209 sorts, 194 objets, tous créés le 23/12/2025. Aucun doublon exact de nom. Un seul homonyme : « Mirage », niveau 2 et niveau 7, contenus différents.
+- Le Codex D&D affiche **deux sources** : le contenu officiel en ligne (SRD 5.1, traduit et mis en cache, 227 entrées) et les tables locales. 75 noms sont déjà communs aux deux.
+- Dans le cache de traduction, 5 noms français sont portés par deux entrées différentes (par exemple « jeune dragon bleu », « fléau »).
+- [H] Les doublons perçus viennent surtout de la coexistence des deux sources, pas de lignes répétées dans une table.
+- Références entrantes : 1 personnage avec objets équipés, 1 avec sorts connus ; aucun favori, aucun participant de combat, aucun jeton de monstre.
+
+**Méthode proposée, toujours sans rien modifier :**
+1. Inventaire par catégorie et par source, avec identifiant, nom, date.
+2. Normalisation : casse, accents, espaces, pluriels, articles.
+3. Classement : doublon exact, doublon probable, homonyme légitime, variante, écart de traduction.
+4. Références entrantes par identifiant.
+5. Rapport de fusion ou suppression, avec preuves et impacts, soumis à validation.
+
+Seules les lignes au système « D&D 5e » sont concernées ; aucune donnée d'un autre système n'entre dans le périmètre.
+
+## 7. Le Héraut
+
+Préservé tel quel. [C] Fonctionnel : planification par le MJ, annonce, statut en retour, annulation. Restent à compléter ou vérifier : lien de l'annonce pour un non-membre, serveur partenaire en réel, parties créées par `/partie` visibles sur le site, rappels.
+
+## 8. Risques, par gravité
+
+1. Canon Aetheria incomplet à temps : capacités, créatures, objets.
+2. Modification du plateau commun cassant Glyphes.
+3. Aucun espace d'essai : tout test touche les données réelles.
+4. Droits du plateau non garantis par le serveur.
+5. Plateau en un seul fichier de 5 315 lignes, 19 erreurs de types.
+6. Fiche vers jeton sans mise à jour en direct.
+7. Personnages Aetheria hors catalogue (4) à ne jamais écraser.
+8. Suppression D&D touchant un objet ou un sort encore référencé.
+9. Dépôt incomplet : création de la table Discord absente.
 10. Pas de suivi d'erreurs ni de restauration testée.
 
-## 6. Publication et environnements
-
-- Connu : site publié et public, dernière publication le 17/12 ; 8 enregistrements Aetheria non publiés.
-- Inconnu : état de mise en service de Paddle, trafic réel, code du bot.
-- Préparation sans publier : comptes et campagnes d'essai identifiables, ou projet de recette séparé.
-
-## 7. Feuille de route
-
-Principe : D&D et Glyphes ne sont ni refaits ni remis en cause. Chaque lot se termine par leur contrôle de non-régression.
-
-| Lot | Dates | Priorité | Contenu | Critère de sortie |
-|---|---|---|---|---|
-| 0 Filet de sécurité | 22/12 – 04/01 | P0 | Espace d'essai, parcours automatisés D&D et Glyphes (MJ et PJ), 0 erreur de types | Les deux parcours passent et servent de référence |
-| 1 Droits serveur | 05/01 – 25/01 | P0 | Droits par jeton, données MJ séparées, diffusion des fiches | Un joueur ne lit aucun jeton caché ; référence D&D et Glyphes inchangée |
-| 2 Aetheria au niveau du socle | 26/01 – 15/02 | P0 | Création, fiche et jeton, combat, bestiaire, Codex | **MVP jouable Aetheria** : session de 2 h, 1 MJ et 4 PJ dont 2 sur téléphone |
-| 3 Autres systèmes et tenue | 16/02 – 08/03 | P1 | Worlds Awakening, Homebrew, mobile joueur, mesures sur grandes cartes | 200 jetons et 300 murs fluides ; **bêta privée** |
-| 4 Services | 09/03 – 22/03 | P1 | Le Héraut (lien d'invitation, serveur partenaire, rappels), paiement, TaleSpire, suivi d'erreurs | Un inconnu rejoint une partie depuis l'annonce Discord ; un achat réel |
-| 5 Stabilisation | 23/03 – 31/03 | P0 | Gel, régression complète, corrections | 3 sessions réelles sans incident bloquant ; **version prête** |
-
-P2, après mars sauf décision contraire : Pathfinder 2e, ventes en boutique, lore étendu du Codex.
-
-## 8. Décisions du propriétaire
+## 9. Décisions du propriétaire
 
 **Bloquantes**
 1. Espace d'essai : projet séparé, ou comptes d'essai dans la base actuelle ?
-2. Pathfinder 2e : livré d'ici mars, ou retiré de l'annonce ?
-3. Les 8 enregistrements Aetheria en attente : publier maintenant, ou après le lot 1 ?
-4. Quotas : la documentation dit « illimité », le serveur applique 20 et 50. Lequel fait foi ?
-5. Annonce Discord : le lien doit-il permettre à un non-membre de rejoindre directement ?
+2. Canon Aetheria : quels documents pour les capacités de classe, les créatures et les objets, et à quelle date ?
+3. Codex D&D : quelle source garder comme référence, l'officielle en ligne ou les tables locales ?
+4. Les 8 enregistrements Aetheria en attente : publier maintenant ou au MVP ?
 
 **Préférences**
-6. Fichiers de cartes réservés aux membres.
-7. Arbitrages de lore déjà listés (Varagns, Altérés de Nébulis, Sylvans, Lunethiel).
-8. Fiche Worlds Awakening dédiée ou générique ; boutique payante ou gratuite au lancement.
-9. Parties créées par `/partie` : doivent-elles apparaître sur le site ?
+5. Arbitrages de lore déjà listés (Varagns, Altérés de Nébulis, Sylvans, Lunethiel).
+6. Groupe réel pour les sessions du 22/02 et de mars.
+7. Lien d'invitation direct dans l'annonce Discord.
 
-## 9. Écarts entre documentation et réalité
+## 10. Prochaine étape, auditable avant toute modification
 
-- Pathfinder 2e annoncé, absent ; Cthulhu 7e et accès invité cités en mémoire, absents.
-- Glyphes, système le plus abouti, non cité dans la documentation générale.
-- « Ne jamais se fier aux droits côté client » : non respecté pour les jetons et le brouillard.
-- Lumière et ressources par jeton : absentes des données observées.
-- Textes d'accueil et du guide : « ascendances, tenues » pour Aetheria.
+Trois livrables en lecture seule, à valider avant le lot A1 :
+1. Rapport de doublons D&D complet, selon la méthode de la section 6.
+2. Cahier de règles Aetheria : chaque règle de jeu présente dans le code, sa source, et les règles manquantes.
+3. Script du parcours de référence Glyphes et de la recette D&D, décrit pas à pas, sans exécution tant que l'espace d'essai n'est pas décidé.
 
-## 10. Éléments consultés
+## 11. Éléments consultés
 
-- Code : `App.tsx`, pages, `components/campaign/`, `hooks/`, `lib/systems/`, `lib/vtt/`, `lib/discordSessions.ts`, `talespire/`, fonctions serveur, 70 migrations, `roadmap.md`, `AGENTS.md`, guide du bot dans la bibliothèque.
-- Commandes : tests, contrôle de types, historique (2 221 enregistrements), parcours de pages publiques.
-- Base, en lecture : comptages, règles d'accès, sessions Discord, stockage, tables diffusées.
-- Outils : état de publication, analyse de sécurité, contrôle de base.
-
-## 11. Conclusion
-
-**Prêt aujourd'hui :** D&D 5e et Glyphes en jeu, selon le client ; l'annonce de partie par Le Héraut, vérifiée sur données réelles ; la fiche et le Codex Aetheria, testés.
-
-**Ce qui empêche d'être prêt pour tous :** les droits du plateau côté serveur, l'absence d'espace d'essai et de parcours automatisés, et la mise à niveau d'Aetheria et des autres systèmes. Le calendrier tient si le lot 0 démarre avant le 5 janvier et si les décisions 1 à 5 sont prises d'ici là.
+Code : pages, `components/campaign/`, `lib/systems/`, `lib/game-systems/`, `lib/aetheria-*`, `lib/compendium/`, fonctions `official-compendium` et `discord-sessions-bot`, `roadmap.md`. Base en lecture : comptages, doublons par nom normalisé, références, sessions Discord. Commandes : 150 tests verts, contrôle de types, 12 pages publiques sur ordinateur et à 360 px.
