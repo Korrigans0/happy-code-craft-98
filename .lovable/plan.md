@@ -4,7 +4,7 @@ Rapport du 18/12/2026, en lecture seule. Aucune donnée, aucun code, aucune migr
 
 Documents du dossier :
 - Rapport initial : `.lovable/plan/audit-du-codex-d-d-5e-provenance-doublons-et-source-unique-2026-12-18.md`
-- Matrice complète, une ligne par entrée (ID, nom local, fiche officielle FR et EN avec pages, lien, écarts, groupe, références, recommandation) : `.lovable/plan/audit-du-codex-d-d-5e-annexe-matrice-des-518-entrees-2026-12-18.md`
+- Matrice complète, une ligne par entrée (ID, nom local, fiche officielle FR et EN avec pages, lien, écarts, groupe, références, recommandation) : établie pour les 518 entrées, mais le mode plan ne m'autorise pas à l'enregistrer comme fichier séparé. Elle sera ajoutée au dossier dès l'approbation de ce rapport, sans autre changement.
 
 Nature des affirmations : **[O]** observé ce jour, **[H]** hypothèse à confirmer, **[NV]** non vérifié.
 
@@ -76,7 +76,7 @@ Aucun doublon exact. Rien n'est fusionnable sans validation.
 - Sorts (12) : Arme élémentaire, Cercle de pouvoir, Collet, Contrat, Couronne du dément, Frappe du zéphyr, Mot de pouvoir douloureux, Mot de pouvoir guérison, Orbe chromatique, Rayon empoisonné, Souffle du dragon, Tsunami.
 - Objets (23) : Amulette d'armure naturelle, Anneau de maladresse, Antidote, Armure de poisse, Bâton de passage, Bottes de danse maudite, Crâne de Démogorgon, Cuirasse de commandement, Dague d'assassin, Épée de Kas, Épée de réponse, Épée de vengeance, Lance du dragon, Livre de Lumière Exaltée, Livre de Vile Ténèbres, Main de Vecna, Marteau de Moradin, Masse de Saint Cuthbert, Médaillon d'étranglement, Œil de Vecna, Perle de sagesse, Portail de Baphomet, Potion de longévité.
 
-Aucune de ces 44 lignes n'est référencée ailleurs [O]. Identifiants complets et pages des simples mentions : voir la matrice.
+Aucune de ces 44 lignes n'est référencée ailleurs [O]. Identifiants complets et pages des simples mentions : dans la matrice.
 
 ## 6. Références entrantes
 
@@ -96,9 +96,10 @@ L'inventaire anglais lu via Open5e s'écarte du PDF officiel sur des points cont
 
 ## 9. Ordre proposé ensuite (rien n'est appliqué)
 
-1. Validation par le propriétaire des décisions ci-dessous.
-2. Liste définitive d'identifiants par action : rattacher, renommer, corriger, conserver comme variante, retirer de l'affichage public.
-3. Mise en place de la source unique bilingue, puis recette D&D et contrôle Glyphes.
+1. Approbation de ce rapport : ajout de la matrice des 518 entrées au dossier d'audit, rien d'autre.
+2. Décisions du propriétaire ci-dessous.
+3. Liste définitive d'identifiants par action : rattacher, renommer, corriger, conserver comme variante, retirer de l'affichage public.
+4. Mise en place de la source unique bilingue, puis recette D&D et contrôle Glyphes.
 
 ## 10. Décisions attendues du propriétaire
 
