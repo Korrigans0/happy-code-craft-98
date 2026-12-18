@@ -25,7 +25,7 @@ Décision du propriétaire : le SRD 5.1 est la référence, pour le français et
 | Cache de traduction automatique (227 entrées) | Site | Aucune | Jamais source ; comparaison seulement |
 | 518 lignes locales du 23/12/2025 | Inconnu | Aucune déclarée | À vérifier / ne pas republier |
 
-Empreintes des deux PDF et date de vérification : dans le rapport initial. L'attribution exigée en page 1 de chaque PDF devra être affichée telle quelle, dans sa langue. La mention « interdit à la revente » en pied de page du PDF français reste consignée comme point à faire confirmer.
+Empreintes des PDF : dans le rapport initial. L'attribution exigée en page 1 de chaque PDF devra être affichée telle quelle, dans sa langue. La mention « interdit à la revente » en pied de page du PDF français reste consignée comme point à faire confirmer.
 
 ## 3. Matrice des statuts des 518 entrées
 
@@ -49,7 +49,6 @@ Exceptions à instruire, aucune n'étant tranchée ici :
 - les 49 variantes : conservées comme entrées distinctes, rattachées à leur fiche générique, jamais fusionnées ;
 - les 7 cas incertains et les 43 entrées sans couverture : conservés en l'état, hors source unique, en attente d'instruction ;
 - trois pistes de doublons, non validées : Feuille morte / Léger comme une plume ; Communication à distance / Envoi de message ; Épée ardente / Épée de feu ;
-- les autres rapprochements de l'étape 2 (Bourrasque, Bandeau d'intelligence, Mirage, etc.) restent de simples signalements.
 
 ## 4. Dépendances à préserver
 
@@ -92,7 +91,7 @@ Une version (une langue d'une entrée) devient publiable seulement si toutes ces
 
 Interdits : réutiliser la prose locale sans preuve ; déduire le français de l'anglais ou l'inverse ; considérer « privé » ou « création maison » comme une autorisation ; mêler du contenu 5.2.1 ; publier une entrée sans couverture sous l'étiquette SRD.
 
-États d'une version : brouillon → vérifiée → publiable, et retirée (réversible). États d'une ligne locale : à vérifier (les 518 aujourd'hui) → justifiée par preuve, ou → remplacée à l'affichage par la version officielle, la ligne restant conservée.
+États d'une version : brouillon → vérifiée → publiable → retirée (réversible). Une ligne locale reste « à vérifier » jusqu'à preuve, ou est remplacée à l'affichage par la version officielle tout en étant conservée.
 
 ## 7. Procédure de migration future (hors périmètre, réversible)
 
@@ -120,8 +119,6 @@ Aucune suppression n'est prévue dans cette procédure.
 | Écarts entre éditions FR et EN | Champs et notes par langue, aucune équivalence présumée |
 | Erreurs d'extraction des PDF (titres coupés, tableaux) | Relecture humaine, page citée pour chaque version |
 | Attribution manquante ou incomplète | Texte d'attribution stocké avec la source, affichage obligatoire |
-| Contamination d'un autre système | Système figé à D&D 5e, tests d'isolation |
-| Charge de relecture (plusieurs centaines de fiches en deux langues) | Avancer par catégorie ; échéance à fixer |
 
 ## 9. Décisions encore nécessaires (non bloquantes pour cette proposition)
 
