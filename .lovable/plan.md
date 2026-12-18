@@ -41,7 +41,7 @@ Statut de correspondance (état constaté à l'étape 2, relu ce jour) :
 | Sans couverture identifiée | Nom seulement mentionné (9) ou absent des deux PDF (34) | 43 |
 | **Total** | | **518** |
 
-Répartition : 115 monstres, 209 sorts, 194 objets. Aucune entrée n'est « vérifiée » à ce jour : ce statut ne s'obtient que par relecture humaine.
+115 monstres, 209 sorts, 194 objets. Aucune entrée n'est « vérifiée » : ce statut exige une relecture humaine des effets, pas encore faite ; les décomptes viennent d'un contrôle automatisé.
 
 Statut de provenance du texte local, indépendant du précédent : **« à vérifier / ne pas republier » pour les 518 lignes**, quelle que soit la correspondance, tant qu'aucun justificatif de l'import du 23/12/2025 n'est fourni.
 
@@ -117,7 +117,6 @@ Aucune suppression n'est prévue dans cette procédure.
 | Casser le personnage qui cite cinq entrées | Identifiants conservés, liens d'héritage, contrôle dédié |
 | Fusionner des variantes légitimes | Variantes modélisées comme entrées distinctes rattachées |
 | Écarts entre éditions FR et EN | Champs et notes par langue, aucune équivalence présumée |
-| Erreurs d'extraction des PDF (titres coupés, tableaux) | Relecture humaine, page citée pour chaque version |
 | Attribution manquante ou incomplète | Texte d'attribution stocké avec la source, affichage obligatoire |
 
 ## 9. Décisions encore nécessaires (non bloquantes pour cette proposition)
@@ -127,10 +126,5 @@ Aucune suppression n'est prévue dans cette procédure.
 3. Qui relit et valide les fiches (propriétaire, relecteur désigné).
 4. Le personnage Aetheria utilisant cinq entrées D&D : laisser ou traiter plus tard.
 5. Faire confirmer la mention « interdit à la revente » du PDF français au regard de l'usage commercial du site.
-6. Affichage du français pendant la transition : traduction automatique actuelle ou attente des fiches officielles.
-
-## 10. Limites
-
-Effets complets, capacités de monstres et listes de classes des sorts non relus à la main ; décomptes issus d'un contrôle automatisé ; noms et champs du modèle à ajuster lors de la migration.
 
 Dossier suivant, après validation : conception des classes Aetheria, pour validation avant toute intégration.
