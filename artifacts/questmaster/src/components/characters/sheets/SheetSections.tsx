@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { X, Edit, User as UserIcon } from "lucide-react";
-import type { SystemDefinition } from "@/lib/systems";
+import { visibleSubclass, type SystemDefinition } from "@/lib/systems";
 
 interface SheetHeaderProps {
   character: any;
@@ -51,7 +51,7 @@ export function SheetHeader({ character, system, onClose, onEdit, editable, onCh
           </div>
           <p className="text-sm text-muted-foreground truncate">
             {character.race} • {character.class}
-            {character.subclass && ` (${character.subclass})`} • Niv. {character.level ?? 1}
+            {visibleSubclass(character) && ` (${visibleSubclass(character)})`} • Niv. {character.level ?? 1}
           </p>
         </div>
       </div>

@@ -10,7 +10,7 @@ import { RACES, CLASSES, getAffinity } from "@/lib/aetheria-data";
 import {
   AETHERIA_CLASS_NAMES, AETHERIA_DEFENSE_CAP, AETHERIA_MAX_LEVEL, AETHERIA_RACE_NAMES, AETHERIA_STAT_MAX,
   AETHERIA_STAT_MIN, AETHERIA_WEAPON_DICE, aetheriaDefense, aetheriaModifier, aetheriaPeMax, clampLevel, clampStat,
-  isStatOutOfRules, subclassOptions, withStoredValue,
+  catalogueLabel, isStatOutOfRules, withStoredValue,
   type AetheriaSheetData, type AetheriaStatKey,
 } from "@/lib/game-systems/aetheria/sheetModel";
 import { GlyphesPortraitUpload } from "../GlyphesPortraitUpload";
@@ -85,20 +85,17 @@ export default function AetheriaSheetPaper({ sheet, storedLevel, avatarUrl, canE
       onChange={(e) => onChange(toInt(e.target.value))} />
   );
 
-  const select = (label: string, value: string, options: string[], onChange: (v: string) => void) => (
+  const select = (label: string, value: string, catalogue: string[], onChange: (v: string) => void) => (
     <label className="ae-id-field">
       <span className="ae-label">{label} :</span>
       <select className="ae-input ae-select" aria-label={label} value={value} disabled={ro} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
+        {withStoredValue(catalogue, value).map((o) => (
+          <option key={o} value={o}>{catalogueLabel(catalogue, o)}</option>
         ))}
       </select>
     </label>
   );
 
-  const raceOptions = withStoredValue(AETHERIA_RACE_NAMES, sheet.race);
-  const classOptions = withStoredValue(AETHERIA_CLASS_NAMES, sheet.className);
-  const subOptions = subclassOptions(sheet.className);
   const peMax = aetheriaPeMax(sheet.stats.ESP);
   const hpPct = Math.max(0, Math.min(100, (sheet.hp / Math.max(1, sheet.maxHp)) * 100));
   const pePct = Math.max(0, Math.min(100, (sheet.pe / Math.max(1, peMax)) * 100));
@@ -154,16 +151,8 @@ export default function AetheriaSheetPaper({ sheet, storedLevel, avatarUrl, canE
           <span className="ae-label">Nom :</span>
           <input className="ae-input" aria-label="Nom" value={sheet.name} readOnly={ro} onChange={(e) => set("name", e.target.value)} />
         </label>
-        {select("Race", sheet.race, raceOptions, (v) => set("race", v))}
-        {select("Classe", sheet.className, classOptions, (v) => update((prev) => ({ ...prev, className: v })))}
-        {subOptions.length > 0 ? (
-          select("Sous-classe", sheet.subclass, withStoredValue(["", ...subOptions], sheet.subclass), (v) => set("subclass", v))
-        ) : (
-          <label className="ae-id-field">
-            <span className="ae-label">Sous-classe :</span>
-            <input className="ae-input" aria-label="Sous-classe" value={sheet.subclass} readOnly={ro} onChange={(e) => set("subclass", e.target.value)} />
-          </label>
-        )}
+        {select("Race", sheet.race, AETHERIA_RACE_NAMES, (v) => set("race", v))}
+        {select("Classe", sheet.className, AETHERIA_CLASS_NAMES, (v) => set("className", v))}
         <label className="ae-level">
           <span className="ae-label">Niveau :</span>
           <span className="ae-level-badge">

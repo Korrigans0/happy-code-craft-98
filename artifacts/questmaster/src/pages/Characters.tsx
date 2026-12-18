@@ -291,7 +291,7 @@ const Characters = () => {
     // La fiche reste immédiatement cohérente pendant l'autosave et lors du
     // passage entre les vues Complète / Compacte / Jeu.
     setSelectedCharacter((prev) => {
-      if (!prev) return prev;
+      if (!prev || prev.id !== selectedCharacter?.id) return prev;
       return {
         ...prev,
         ...characterData,

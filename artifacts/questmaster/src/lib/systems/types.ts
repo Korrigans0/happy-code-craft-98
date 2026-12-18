@@ -145,6 +145,8 @@ export interface SystemDefinition {
   /** Sous-classe / Tenue / Spécialisation (optionnel) */
   subclassLabel?: string;
   subclassesByClass?: Record<string, string[]>;
+  /** False when the system has no sub-class at all: a stored value is kept but never shown. */
+  hasSubclasses?: boolean;
 
   /** Monnaie */
   currency: string;

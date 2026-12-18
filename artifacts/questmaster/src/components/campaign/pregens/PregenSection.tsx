@@ -1,3 +1,4 @@
+import { visibleSubclass } from "@/lib/systems";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ const PregenPreview = ({ entry, onClose, footer }: { entry: PregenEntry | null; 
                 <div className="min-w-0 text-left">
                   <DialogTitle className="font-display">{c.name}</DialogTitle>
                   <DialogDescription>
-                    {describe(c)}{c.subclass ? ` · ${c.subclass}` : ""}
+                    {describe(c)}{visibleSubclass(c) ? ` · ${visibleSubclass(c)}` : ""}
                   </DialogDescription>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { visibleSubclass } from "@/lib/systems";
 import { useQuery } from "@tanstack/react-query";
 import { compendiumApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ const CharacterSheet = ({ character, onEdit, onClose }: CharacterSheetProps) => 
               {character.name}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {character.race} • {character.class} {character.subclass && `(${character.subclass})`} • Niveau {character.level}
+              {character.race} • {character.class} {visibleSubclass(character) && `(${visibleSubclass(character)})`} • Niveau {character.level}
             </p>
           </div>
         </div>

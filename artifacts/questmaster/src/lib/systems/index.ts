@@ -39,6 +39,12 @@ export function isKnownSystem(id?: string | null): boolean {
   return !!id && BY_ID.has(id);
 }
 
+/** Sub-class to display for a character; empty when its system has none (the stored value is untouched). */
+export function visibleSubclass(character?: { system?: string | null; subclass?: string | null } | null): string {
+  const hidden = isKnownSystem(character?.system) && getSystem(character?.system).hasSubclasses === false;
+  return hidden ? "" : (character?.subclass ?? "");
+}
+
 /**
  * Résout les calculs d'un système avec fallback générique. Utiliser ce helper
  * plutôt que `system.calculations` directement pour rester safe.

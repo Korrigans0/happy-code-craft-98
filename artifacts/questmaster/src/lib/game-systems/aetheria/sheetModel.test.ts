@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
   AETHERIA_MAX_LEVEL, aetheriaDefense, aetheriaModifier, aetheriaPeMax, buildAetheriaPatch, clampLevel,
-  clampStat, diffPatch, readAetheriaSheet, subclassOptions, withStoredValue,
+  clampStat, diffPatch, readAetheriaSheet, catalogueLabel, withStoredValue,
   AETHERIA_RACE_NAMES, AETHERIA_CLASS_NAMES,
 } from "./sheetModel";
 import { AETHERIA_SYSTEM } from "@/lib/systems/aetheria";
+import { visibleSubclass } from "@/lib/systems";
+import { getSystemConfig, WA_CLASSES, WA_TENUES } from "@/lib/game-systems";
+import { CLASSES, CONDITIONS, FACTIONS, KINGDOMS, RACES } from "@/lib/aetheria-data";
 
 const LEGACY = {
   id: "c1", name: "Elerion", race: "Elfe", class: "Arcaniste", level: 1, hp: 10, max_hp: 10,
@@ -48,13 +51,46 @@ describe("Aetheria sheet rules", () => {
     expect(clampStat(-2)).toBe(0);
     expect(clampStat(12)).toBe(8);
   });
-  test("races, classes and sub-classes come from the Aetheria catalogue", () => {
+  test("races and classes come from the Aetheria catalogue only", () => {
+    expect(AETHERIA_RACE_NAMES).toEqual(RACES.map((r) => r.name));
+    expect(AETHERIA_CLASS_NAMES).toEqual(CLASSES.map((c) => c.name));
+    expect(AETHERIA_RACE_NAMES).toHaveLength(18);
+    expect(AETHERIA_CLASS_NAMES).toHaveLength(17);
+    const notClasses = [
+      ...CLASSES.flatMap((c) => [c.baseAbility.name, ...c.outfits.map((o) => o.name)]),
+      ...CONDITIONS.map((c) => c.name), ...FACTIONS.map((f) => f.name), ...KINGDOMS.map((k) => k.name),
+      ...WA_CLASSES.filter((c) => !CLASSES.some((a) => a.name === c)),
+    ].filter((n) => !CLASSES.some((c) => c.name === n));
+    for (const name of notClasses) expect(AETHERIA_SYSTEM.classes).not.toContain(name);
+    const config = getSystemConfig("Aetheria");
+    expect(config.races).toEqual(AETHERIA_RACE_NAMES);
+    expect(config.classes).toEqual(AETHERIA_CLASS_NAMES);
+  });
+  test("Aetheria has no sub-class: none is offered, shown or written, and an old value stays stored", () => {
+    const config = getSystemConfig("Aetheria");
+    expect(config.hasTenues).toBe(false);
+    expect(config.subclassesByClass).toBeUndefined();
+    expect(AETHERIA_SYSTEM.subclassLabel).toBeUndefined();
+    const old = { ...LEGACY, system: "Aetheria", subclass: "Paladin" };
+    const sheet = readAetheriaSheet(old);
+    expect("subclass" in sheet).toBe(false);
+    expect("subclass" in buildAetheriaPatch(old, { ...sheet, className: "Guerrier" })).toBe(false);
+    expect(visibleSubclass(old)).toBe("");
+    expect(visibleSubclass({ system: "Worlds Awakening", subclass: "Berserk" })).toBe("Berserk");
+    expect(getSystemConfig("Worlds Awakening").subclassesByClass).toEqual(WA_TENUES);
+    expect(getSystemConfig("Worlds Awakening").hasTenues).toBe(true);
+  });
+  test("a stored race or class missing from the catalogue stays selectable and is flagged", () => {
+    expect(withStoredValue(AETHERIA_CLASS_NAMES, "Sorcier")[0]).toBe("Sorcier");
+    expect(catalogueLabel(AETHERIA_CLASS_NAMES, "Sorcier")).toBe("Sorcier (hors catalogue)");
+    expect(catalogueLabel(AETHERIA_CLASS_NAMES, "Guerrier")).toBe("Guerrier");
+    expect(readAetheriaSheet({ id: "x", race: "Tieffelin", class: "Mystique" })).toMatchObject({ race: "Tieffelin", className: "Mystique" });
+  });
+  test("registry lists match the sheet lists", () => {
     expect(AETHERIA_SYSTEM.races).toEqual(AETHERIA_RACE_NAMES);
     expect(AETHERIA_SYSTEM.classes).toEqual(AETHERIA_CLASS_NAMES);
     expect(AETHERIA_SYSTEM.classes).toContain("Artilleur Arcanique");
     expect(AETHERIA_SYSTEM.classes).not.toContain("Croyant");
-    expect(subclassOptions("Guerrier")).toContain("Champion (Voie de la Discipline)");
-    expect(withStoredValue(AETHERIA_CLASS_NAMES, "Sorcier")[0]).toBe("Sorcier");
   });
 });
 
@@ -78,6 +114,17 @@ describe("Aetheria sheet storage", () => {
   });
   test("out-of-rule legacy values are read as stored, never rewritten on read", () => {
     expect(readAetheriaSheet({ id: "x", strength: 10, dexterity: -1 }).stats).toMatchObject({ FOR: 10, AGI: -1 });
+  });
+  test("a legacy characteristic above 8 survives the save of another field", () => {
+    const old = { id: "x", name: "Ancien", strength: 10, dexterity: 2, intelligence: 9, constitution: 1, system_data: {} };
+    const sheet = readAetheriaSheet(old);
+    const before = buildAetheriaPatch(old, sheet);
+    const after = buildAetheriaPatch(old, { ...sheet, hp: 4, weapons: [{ name: "Épée", die: "1d8", bonus: "" }, sheet.weapons[1]] });
+    const patch = diffPatch(before, after);
+    expect(Object.keys(patch).sort()).toEqual(["hp", "system_data"]);
+    expect(patch.system_data.stats).toEqual({ FOR: 10, AGI: 2, ESP: 9, END: 1 });
+    expect(readAetheriaSheet({ ...old, ...patch }).stats).toEqual({ FOR: 10, AGI: 2, ESP: 9, END: 1 });
+    expect(after.strength).toBe(10);
   });
   test("a new character starts at 0 in every characteristic", () => {
     expect(readAetheriaSheet({ system: "Aetheria", strength: 10 }).stats).toEqual({ FOR: 0, AGI: 0, ESP: 0, END: 0 });

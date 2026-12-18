@@ -1,3 +1,4 @@
+import { visibleSubclass } from "@/lib/systems";
 import { User, Shield, Heart, Zap, Trash2, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +71,7 @@ const CharacterCard = ({ character, onEdit, onDelete, onViewSheet }: CharacterCa
         </h3>
         <p className="text-sm text-muted-foreground">
           {character.race} • {character.class}
-          {character.subclass && ` (${character.subclass})`}
+          {visibleSubclass(character) && ` (${visibleSubclass(character)})`}
         </p>
 
         {character.campaign && (

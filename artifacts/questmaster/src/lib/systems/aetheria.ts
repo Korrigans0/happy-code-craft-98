@@ -52,15 +52,13 @@ export const AETHERIA_SYSTEM: SystemDefinition = {
   races: RACES.map((r) => r.name),
   classLabel: "Classe",
   classes: CLASSES.map((c) => c.name),
-  subclassLabel: "Sous-classe",
-  subclassesByClass: Object.fromEntries(
-    CLASSES.filter((c) => c.outfits.length > 0).map((c) => [c.name, c.outfits.map((o) => o.name)]),
-  ),
+  // Aetheria has no sub-classes: class outfits are never offered as such.
+  hasSubclasses: false,
   currency: "Or",
   speedUnit: "m",
   defaultRollHint: "1d20 + caractéristique",
   hasSpellcasting: false,
-  hasTenues: true,
+  hasTenues: false,
   hasSanity: false,
   hasAlignments: false,
   calculations,

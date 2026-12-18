@@ -4,6 +4,7 @@
 // installation par n'importe quel utilisateur connecté (copie dans son Atelier
 // via la fonction serveur `install_content_package`).
 
+import { visibleSubclass } from "@/lib/systems";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -340,7 +341,7 @@ const Marketplace = () => {
                   {(pregenItems[p.id] ?? []).map((c, i) => (
                     <p key={i} className="mt-2 text-xs text-muted-foreground">
                       🧙 <span className="text-foreground">{c.name}</span>
-                      {" — "}{[c.class, c.subclass, c.race, c.level ? `Niveau ${c.level}` : null].filter(Boolean).join(" · ")}
+                      {" — "}{[c.class, visibleSubclass({ system: c.system ?? p.system, subclass: c.subclass }), c.race, c.level ? `Niveau ${c.level}` : null].filter(Boolean).join(" · ")}
                     </p>
                   ))}
                   <div className="mt-4 flex items-center justify-between">

@@ -38,6 +38,8 @@ export default function AetheriaSheet({ character, editable = true, onSave, onCl
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyRef = useRef(false);
   const idRef = useRef<string | undefined>(character?.id);
+  /** Character and save handler of the last committed render (the ones a pending edit belongs to). */
+  const committedRef = useRef({ character, onSave });
 
   const flush = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -69,6 +71,12 @@ export default function AetheriaSheet({ character, editable = true, onSave, onCl
     idRef.current = character?.id;
     const switched = !!previousId && character?.id !== previousId;
     if (switched) {
+      // Edits still waiting belong to the previous character: save them there, never on the new one.
+      if (dirtyRef.current) {
+        const previous = committedRef.current;
+        const patch = diffPatch(sentRef.current, buildAetheriaPatch(previous.character, sheetRef.current));
+        if (Object.keys(patch).length > 0) previous.onSave?.(patch);
+      }
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = null;
       dirtyRef.current = false;
@@ -81,6 +89,11 @@ export default function AetheriaSheet({ character, editable = true, onSave, onCl
       if (character?.id) sentRef.current = buildAetheriaPatch(character, fresh);
     }
   }, [character]);
+
+  // Declared after the switch effect so it still sees the previous render there.
+  useEffect(() => {
+    committedRef.current = { character, onSave };
+  });
 
   // Never lose the last keystrokes: save on close, reload or tab switch.
   useEffect(() => {

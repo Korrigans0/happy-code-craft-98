@@ -30,7 +30,6 @@ export interface AetheriaSheetData {
   name: string;
   race: string;
   className: string;
-  subclass: string;
   level: number;
   backstory: string;
   ambition: string;
@@ -109,9 +108,9 @@ export function isStatOutOfRules(value: number): boolean {
 export const AETHERIA_RACE_NAMES: string[] = RACES.map((r) => r.name);
 export const AETHERIA_CLASS_NAMES: string[] = CLASSES.map((c) => c.name);
 
-/** Sub-classes of the catalogue for a class (its outfits); empty when none is defined. */
-export function subclassOptions(className: string): string[] {
-  return CLASSES.find((c) => c.name === className)?.outfits.map((o) => o.name) ?? [];
+/** Label of a stored value: flagged when the Aetheria catalogue does not list it. */
+export function catalogueLabel(catalogue: string[], value: string): string {
+  return catalogue.includes(value) ? value : `${value} (hors catalogue)`;
 }
 
 /** Options of a catalogue plus the stored value when the catalogue does not list it. */
@@ -158,7 +157,6 @@ export function readAetheriaSheet(character: AnyRecord | null | undefined): Aeth
     name: str(c.name),
     race: str(c.race) || AETHERIA_RACE_NAMES[0],
     className: str(c.class) || AETHERIA_CLASS_NAMES[0],
-    subclass: str(c.subclass),
     level: num(1, c.level),
     backstory: str(c.backstory),
     ambition: str(c.personality_traits),
@@ -210,7 +208,8 @@ export function readAetheriaSheet(character: AnyRecord | null | undefined): Aeth
 
 /**
  * Full save patch for a sheet. Unknown system_data keys are preserved, the
- * legacy `inventory` column is never touched, and the legacy columns read by
+ * legacy `inventory` and `subclass` columns are never touched (Aetheria has no
+ * sub-class; an old value stays stored), and the legacy columns read by
  * tokens and other views mirror the sheet.
  */
 export function buildAetheriaPatch(character: AnyRecord | null | undefined, sheet: AetheriaSheetData): AnyRecord {
@@ -220,7 +219,6 @@ export function buildAetheriaPatch(character: AnyRecord | null | undefined, shee
     name: sheet.name.trim() || "Nouveau personnage",
     race: sheet.race,
     class: sheet.className,
-    subclass: sheet.subclass,
     level: sheet.level,
     backstory: sheet.backstory,
     personality_traits: sheet.ambition,
