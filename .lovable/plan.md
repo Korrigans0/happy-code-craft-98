@@ -1,128 +1,116 @@
-# Plan de chantier Aetheria VTT jusqu'au 31 mars 2027
+# Audit du Codex D&D 5e : provenance, doublons et source unique
 
-Version 3 du 18/12/2026, après les nouvelles priorités du propriétaire. Audit en lecture seule : aucun code, donnée, réglage, migration ou publication modifié ; aucun commit. Seul ce document a changé.
+Rapport du 18/12/2026, en lecture seule. Aucun code, donnée, migration, réglage, commit ou publication modifié. Aucune fusion ni suppression n'est proposée à l'exécution sans validation du propriétaire. Dossier suivant : conception des classes Aetheria.
 
-## 1. Cadre
+Nature des affirmations : **[P]** confirmé par le propriétaire, **[O]** observé ce jour dans le code ou la base, **[W]** lu ce jour sur la page officielle citée, **[H]** hypothèse à confirmer.
 
-Priorités fixées par le propriétaire :
-1. Construire Aetheria comme système complet et jouable.
-2. Dédoublonner le Codex D&D, après inventaire et preuve.
-3. Préserver Glyphes (référence de qualité) et Le Héraut.
+## 1. Constat principal
 
-Chaque affirmation porte sa nature :
-- **[P]** confirmé par le propriétaire.
-- **[C]** observé dans le code ou la base ce jour.
-- **[T]** test exécuté ce jour.
-- **[H]** hypothèse.
-- **[NT]** non testé.
+1. **Le Codex D&D a deux sources parallèles** [O]. « Contenu officiel » lit le SRD 5.1 en ligne via Open5e et le traduit automatiquement. « Communauté & MJ » lit trois tables locales de 518 lignes marquées « officiel ». Le même élément apparaît donc des deux côtés.
+2. **Les tables locales n'ont aucune provenance démontrable** [O] : créées le 23/12/2025, sans auteur, sans fichier d'import dans le dépôt, sans mention de source.
+3. **Plusieurs entrées locales portent des noms absents du SRD** [H] : 8 créatures, une dizaine d'objets, plusieurs sorts.
+4. **Aucun doublon exact à l'intérieur d'une table** [O]. Les doublons internes sont des doubles traductions probables.
+5. **Les textes locaux sont des résumés courts** [O] (75 caractères en moyenne), pas des blocs de règles complets.
 
-## 2. État des systèmes
+## 2. Sources et licences
 
-| Système | Statut | Faits |
-|---|---|---|
-| Glyphes | Référence à préserver | [P] abouti et fonctionnel. [C] 8 écrans de jeu dédiés, 24 fichiers de règles, 5 fichiers de tests. [T] tests verts. [NT] aucune session rejouée ce jour |
-| D&D 5e | « Fait fonctionner », non abouti | [P] pas une référence. [C] fiche dédiée, Codex à deux sources. [NT] aucun parcours exécuté ; aucun test propre |
-| Aetheria | Priorité n°1, en construction | [C] fiche et Codex présents. [T] 42 tests verts. [C] aucun écran de jeu dédié |
-| Worlds Awakening, Homebrew | Hors priorité | [C] présents, [NT] |
-| Pathfinder 2e | Absent | [C] aucun fichier |
-| Le Héraut | À préserver | [C] annonce et annulation réussies le 17/12 sur données réelles |
+| Source | Éditeur | Licence | Périmètre | Attribution | Décision proposée |
+|---|---|---|---|---|---|
+| SRD 5.1 anglais, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Règles, 12 classes, 9 peuples, sorts, objets, monstres du document | Déclaration exacte imposée, sans autre mention de Wizards [W] | Conserver comme référence |
+| SRD 5.1 français, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_FR.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Même périmètre, noms français officiels | Déclaration française fournie dans le document [W] | Conserver ; remplace la traduction automatique |
+| SRD 5.2.1, https://www.dndbeyond.com/srd | Wizards of the Coast | CC-BY-4.0 [W] | Règles 2024 ; version française du 08/12/2025 [W] | Déclaration propre au 5.2 | À décider : ne pas mélanger avec le 5.1 |
+| Open5e, https://open5e.com/legal et https://open5e.com/sources | Open5e | Variable selon le document [W] | Agrège le SRD et des éditeurs tiers, certains sous OGL seulement [W] | Celle de chaque document | Remplacer par une copie locale issue du PDF officiel ; conditions d'usage de l'interface à vérifier |
+| Tables locales (115 monstres, 209 sorts, 194 objets) | Inconnu | Inconnue | Mélange de noms SRD et hors SRD | Aucune | À vérifier ligne par ligne ; retirer de la proposition tout ce qui n'est pas couvert |
+| Traductions automatiques en cache (227) | Produites par le site, août 2026 | Adaptation d'un contenu CC-BY | 107 monstres, 80 sorts, 40 objets | Doit signaler la modification | Remplacer par la terminologie officielle française |
 
-## 3. Aetheria : ce qui existe, ce qui manque
+Date de vérification de toutes les lignes : 18/12/2026.
 
-| Domaine | Existe | Manque |
-|---|---|---|
-| Canon et référentiels | [C][T] 16 peuples classés, 16 classes (6 classiques, 10 avancées), états, réactions, règles de base, royaumes, factions | Arbitrages de lore en attente ; textes sans source à statuer |
-| Création de personnage | [C] formulaire commun, listes Aetheria | [H] répartition de 6 points (3 max) non imposée ; pas de parcours guidé |
-| Fiche et calculs | [C][T] fiche parchemin, défenses et PE calculés, niveau 15, valeurs anciennes préservées | Capacités de classe par niveau ; équipement structuré |
-| Codex | [C][T] peuples, classes, relations de lore ; relations de classes « à définir » | Objets, équipement, capacités, règles consultables, monde et conflits |
-| Bestiaire | [C] écran, fiche de créature, pose sur le plateau | [C] 0 créature en base : contenu à fournir |
-| Jetons liés | [C] jeton de personnage et de créature | Ressources PE et états sur le jeton |
-| Fiche, jeton, MJ | [C] valeurs miroir pour PV et défenses | [C] fiches non diffusées en direct ; [NT] délai réel |
-| Combat, initiative, ressources | [C] initiative et combat communs | Attaque d20 contre défense, réussite partielle, réduction d'armure, coût en PE, surcharge, réactions |
-| Jets | [C] dés 3D partagés, macros | Jets lancés depuis la fiche avec la bonne caractéristique |
-| Campagne, plateau, sauvegarde | [C] communs à tous les systèmes | [NT] parcours complet en Aetheria |
-| Mobile | [T] pages publiques à 360 px | [NT] fiche et plateau joueur en partie |
+Sur le site [O] : la page Crédits porte la déclaration anglaise du SRD 5.1 ; le Codex affiche « licence OGL », ce qui la contredit ; rien n'indique que les textes sont traduits ou résumés.
 
-Aucun contenu ne sera inventé : capacités, créatures et objets viennent du propriétaire.
+## 3. Inventaire
 
-## 4. Feuille de route
-
-| Lot | Dates | Contenu | Critère de sortie |
+| Catégorie | Local | En ligne (cache) | Noms communs aux deux |
 |---|---|---|---|
-| A0 Cadrage | 22/12 – 04/01 | Espace d'essai, référence Glyphes enregistrée, recette D&D, inventaire des règles Aetheria disponibles, rapport de doublons D&D | Parcours Glyphes rejouable ; liste du canon manquant remise |
-| A1 Canon et création | 05/01 – 18/01 | Référentiels validés, création guidée avec règles de points, capacités de classe fournies | Créer un personnage valide en moins de 5 min sur téléphone ; création invalide refusée |
-| A2 Fiche, jetons, synchronisation | 19/01 – 01/02 | PE et états sur le jeton, mise à jour en direct, droits serveur sur les jetons | Changement de PV visible MJ et joueur en moins de 2 s ; un joueur ne lit aucun jeton caché |
-| A3 Combat et jets | 02/02 – 22/02 | Attaque, défense, armure, PE, réactions, états, jets depuis la fiche | Combat de 5 tours, 4 PJ et 6 créatures, sans calcul manuel |
-| **MVP Aetheria jouable** | **22/02** | Session réelle de 2 h : 1 MJ, 4 PJ dont 2 sur téléphone | Aucune perte de donnée ; reprise le lendemain à l'identique |
-| A4 Codex et bestiaire | 23/02 – 08/03 | Créatures, objets, règles consultables, monde et conflits | Tout contenu affiché porte une source ; pose d'une créature en 2 gestes |
-| A5 Bêta privée | 09/03 – 22/03 | 3 sessions avec un groupe réel, corrections, mobile, grandes cartes | 200 jetons et 300 murs fluides ; aucun blocage sur 3 sessions |
-| A6 Stabilisation | 23/03 – 31/03 | Gel, régression complète, publication sur accord | Références Glyphes et D&D inchangées |
+| Monstres | 115 | 107 | 28 |
+| Sorts | 209 | 80 | 35 |
+| Objets | 194 | 40 | 12 |
+| Classes | 12 noms dans le code | — | — |
+| Peuples | 9 noms dans le code | — | — |
+| Règles | Calculs seulement, aucun texte | — | — |
 
-En parallèle, sans retarder Aetheria : dédoublonnage D&D (section 6) et compléments du Héraut.
+Classes et peuples D&D : listes de noms simples, cohérentes avec le SRD 5.1 [H]. « Demi-Orc » et « Halfelin » y sont légitimes : ils appartiennent à D&D, pas à Aetheria.
 
-**Faisabilité.** Le MVP du 22/02 est tenable. Le périmètre complet au 31/03 dépend du canon : si capacités, créatures et objets ne sont pas fournis avant le 18/01 et le 22/02, la version de fin mars sortira avec règles et combat complets mais un contenu partiel, et le reste suivra d'ici le 31/05. Pathfinder 2e, Worlds Awakening dédié et boutique payante sont reportés après mars.
+## 4. Anomalies
 
-## 5. Glyphes en référence, D&D en recette
+Les identifiants sont les 8 premiers caractères. Un nom identique ne prouve pas un doublon : la colonne « Nature » le précise.
 
-- **Glyphes** : aucun changement fonctionnel. Un parcours de référence (création, fiche, jeton, combat, confrontation, reprise) est enregistré au lot A0 puis rejoué à la fin de chaque lot. Tout écart bloque le lot.
-- **D&D 5e** : une recette courte de non-régression (ouvrir une fiche, poser un monstre, lancer un jet, consulter le Codex) et un état honnête. Aucune déclaration « terminé ».
-- La partie commune du plateau sert aux trois systèmes : toute modification y est vérifiée sur Glyphes d'abord.
+| # | Élément | Identifiants | Nature | Preuve | Références | Recommandation |
+|---|---|---|---|---|---|---|
+| 1 | Deux sources affichées | toutes | Superposition | 75 noms communs | — | Source unique (section 6) |
+| 2 | Beholder, Flagelleur mental, Dévoreur d'intellect | c01420e1, 98abe284, 222868a7 | Hors SRD [H] | Absents du cache SRD | Aucune | Retirer de la proposition après contrôle sur le PDF |
+| 3 | Barghest, Korred, Vegepygmy, Pixie, Rhinocéros laineux | 62945b75, 28231ad9, 59168cd5, 2e539a4e, 7cdcec34 | Hors SRD [H] | Idem | Aucune | À vérifier |
+| 4 | Main de Vecna, Œil de Vecna, Épée de Kas | 87bb7c19, 9be36ed0, 950d1df1 | Hors SRD [H] | Noms propres protégés | Aucune | Retirer de la proposition |
+| 5 | Livre de Vile Ténèbres, Livre de Lumière Exaltée, Masse de Saint Cuthbert, Marteau de Moradin | 1359f985, 00f70fd0, fac7affe, 7aa0e5e0 | Hors SRD [H] | Idem | Aucune | Retirer de la proposition |
+| 6 | Crâne de Démogorgon, Portail de Baphomet | d1f770f5, 7b4873fb | Origine inconnue | Aucune source identifiée | Aucune | À vérifier |
+| 7 | Épée de Mordenkainen | 9191ac62 | Nom non conforme [H] | Le SRD retire les noms propres | Aucune | Renommer selon le SRD français |
+| 8 | Couronne du dément, Arme élémentaire, Cercle de pouvoir, Mot de pouvoir guérison, Mot de pouvoir douloureux, Frappe du zéphyr, Collet | à relever | Hors SRD [H] | Connus d'autres ouvrages | À relever | À vérifier |
+| 9 | Mirage (niveau 2) et Mirage (niveau 7) | fef406b2, 332afc98 | Homonymes, contenus différents | Niveaux distincts | Aucune | Corriger les noms, ne pas fusionner |
+| 10 | Feuille morte / Léger comme une plume | à relever | Double traduction probable | Deux noms français d'un même sort [H] | À relever | Comparer au SRD, puis fusion à valider |
+| 11 | Communication à distance / Envoi de message | à relever | Double traduction probable | Idem | À relever | Idem |
+| 12 | Bandeau d'intelligence / Diadème de l'intellect ; Épée ardente / Épée de feu ; Armure de puissance naine / Harnois du nain | à relever | Double traduction probable | Idem | À relever | Idem |
+| 13 | Sac dévoreur / maudit ; Armure de vulnérabilité / maudite ; Bouclier capteur de sorts / légendaire ; Tome de Compréhension / Claire ; Bâton du mage / Mage Archimage | à relever | Variantes ou doublons | Noms proches | À relever | Statuer au cas par cas |
+| 14 | Beholder, Pixie, Sprite, Treant, Shambling Mound, Vegepygmy | — | Noms laissés en anglais | Liste locale | — | Reprendre les noms officiels français |
+| 15 | « Jeune dragon bleu », « jeune dragon d'airain », « jeune dragon de bronze » | wyrmling et young de chaque couleur | Collision de traduction | Deux âges, un seul nom | — | Corriger la traduction |
+| 16 | « Dragon de cuivre adulte » | adult-brass-dragon, adult-copper-dragon | Collision de traduction | Deux métaux, un seul nom | — | Corriger |
+| 17 | « Fléau » | spells:bane, spells:blight | Collision de traduction | Deux sorts, un seul nom | — | Corriger |
+| 18 | Personnage Aetheria lié à du contenu D&D | ff58ec15 | Fuite entre systèmes | Épée longue +1 (1231d08f), Armure +1 (bf026c62), 3 sorts (1a8445a0, db90022c, 0d1ea304) | Seule référence entrante trouvée | Préserver la fiche ; ne supprimer aucune de ces 5 lignes |
+| 19 | Libellé « licence OGL » | interface | Mention incohérente | Crédits en CC-BY | — | Aligner sur CC-BY-4.0 |
 
-## 6. Chantier séparé : doublons du Codex D&D
+Références entrantes contrôlées [O] : favoris 0, participants de combat 0, jetons de monstre 0, entités de campagne 0, paquets de la boutique 0, personnages D&D 0, campagnes D&D 3 (sans lien par identifiant).
 
-**Constat préliminaire, en lecture seule [C] :**
-- Tables locales D&D : 115 monstres, 209 sorts, 194 objets, tous créés le 23/12/2025. Aucun doublon exact de nom. Un seul homonyme : « Mirage », niveau 2 et niveau 7, contenus différents.
-- Le Codex D&D affiche **deux sources** : le contenu officiel en ligne (SRD 5.1, traduit et mis en cache, 227 entrées) et les tables locales. 75 noms sont déjà communs aux deux.
-- Dans le cache de traduction, 5 noms français sont portés par deux entrées différentes (par exemple « jeune dragon bleu », « fléau »).
-- [H] Les doublons perçus viennent surtout de la coexistence des deux sources, pas de lignes répétées dans une table.
-- Références entrantes : 1 personnage avec objets équipés, 1 avec sorts connus ; aucun favori, aucun participant de combat, aucun jeton de monstre.
+## 5. Limites de cet audit
 
-**Méthode proposée, toujours sans rien modifier :**
-1. Inventaire par catégorie et par source, avec identifiant, nom, date.
-2. Normalisation : casse, accents, espaces, pluriels, articles.
-3. Classement : doublon exact, doublon probable, homonyme légitime, variante, écart de traduction.
-4. Références entrantes par identifiant.
-5. Rapport de fusion ou suppression, avec preuves et impacts, soumis à validation.
+- La liste « hors SRD » repose sur ma connaissance du document : elle doit être confirmée nom par nom contre le PDF officiel français.
+- Les 518 textes locaux n'ont pas été comparés mot à mot à une source tierce.
+- Les conditions d'usage de l'interface Open5e n'ont pas été trouvées.
+- Les identifiants « à relever » demandent une requête de plus, sans modification.
+- Je ne rends pas d'avis juridique : la décision finale revient au propriétaire.
 
-Seules les lignes au système « D&D 5e » sont concernées ; aucune donnée d'un autre système n'entre dans le périmètre.
+## 6. Source unique proposée
 
-## 7. Le Héraut
+```text
+PDF officiel SRD (une seule version, FR)
+        |
+        v
+Catalogue D&D unique  --(clé stable par entrée)-->  Codex, plateau, fiches
+        ^
+        |
+Créations des MJ (séparées, jamais marquées « officiel »)
+```
 
-Préservé tel quel. [C] Fonctionnel : planification par le MJ, annonce, statut en retour, annulation. Restent à compléter ou vérifier : lien de l'annonce pour un non-membre, serveur partenaire en réel, parties créées par `/partie` visibles sur le site, rappels.
+- Une entrée officielle existe une fois, avec une clé stable, la version du SRD et sa page.
+- Le Codex et le plateau lisent le même catalogue ; l'onglet « Communauté & MJ » ne montre plus que les créations.
+- Chaque fiche affiche la source et la mention « traduit » ou « résumé ».
+- Plus d'appel en direct à un service tiers ni de traduction automatique.
+- Seules les lignes au système « D&D 5e » sont concernées.
 
-## 8. Risques, par gravité
+## 7. Ordre de correction proposé (rien n'est appliqué)
 
-1. Canon Aetheria incomplet à temps : capacités, créatures, objets.
-2. Modification du plateau commun cassant Glyphes.
-3. Aucun espace d'essai : tout test touche les données réelles.
-4. Droits du plateau non garantis par le serveur.
-5. Plateau en un seul fichier de 5 315 lignes, 19 erreurs de types.
-6. Fiche vers jeton sans mise à jour en direct.
-7. Personnages Aetheria hors catalogue (4) à ne jamais écraser.
-8. Suppression D&D touchant un objet ou un sort encore référencé.
-9. Dépôt incomplet : création de la table Discord absente.
-10. Pas de suivi d'erreurs ni de restauration testée.
+1. Décision : version de référence (5.1 ou 5.2.1) et langue.
+2. Contrôle nom par nom des 518 lignes contre le PDF officiel ; liste « couvert / non couvert ».
+3. Table de correspondance entre lignes locales et entrées en ligne.
+4. Rapport de fusion et de retrait, avec les 5 lignes référencées marquées « à conserver ».
+5. Validation du propriétaire.
+6. Mise en place de la source unique, puis correction des mentions de licence.
+7. Recette D&D de non-régression ; Glyphes rejoué en contrôle.
 
-## 9. Décisions du propriétaire
+## 8. Décisions attendues
 
-**Bloquantes**
-1. Espace d'essai : projet séparé, ou comptes d'essai dans la base actuelle ?
-2. Canon Aetheria : quels documents pour les capacités de classe, les créatures et les objets, et à quelle date ?
-3. Codex D&D : quelle source garder comme référence, l'officielle en ligne ou les tables locales ?
-4. Les 8 enregistrements Aetheria en attente : publier maintenant ou au MVP ?
+1. SRD 5.1 ou SRD 5.2.1 comme référence unique ?
+2. D'où viennent les 518 lignes locales du 23/12/2025 ?
+3. Les entrées hors SRD : retrait, ou conservation comme créations privées non publiques ?
+4. Le personnage Aetheria `ff58ec15` : laisser tel quel, ou lui retirer ses liens D&D plus tard ?
 
-**Préférences**
-5. Arbitrages de lore déjà listés (Varagns, Altérés de Nébulis, Sylvans, Lunethiel).
-6. Groupe réel pour les sessions du 22/02 et de mars.
-7. Lien d'invitation direct dans l'annonce Discord.
+## 9. Dossier suivant : classes Aetheria
 
-## 10. Prochaine étape, auditable avant toute modification
-
-Trois livrables en lecture seule, à valider avant le lot A1 :
-1. Rapport de doublons D&D complet, selon la méthode de la section 6.
-2. Cahier de règles Aetheria : chaque règle de jeu présente dans le code, sa source, et les règles manquantes.
-3. Script du parcours de référence Glyphes et de la recette D&D, décrit pas à pas, sans exécution tant que l'espace d'essai n'est pas décidé.
-
-## 11. Éléments consultés
-
-Code : pages, `components/campaign/`, `lib/systems/`, `lib/game-systems/`, `lib/aetheria-*`, `lib/compendium/`, fonctions `official-compendium` et `discord-sessions-bot`, `roadmap.md`. Base en lecture : comptages, doublons par nom normalisé, références, sessions Discord. Commandes : 150 tests verts, contrôle de types, 12 pages publiques sur ordinateur et à 360 px.
+Cadre retenu [P] : 25 classes au maximum au lancement, sans objectif d'atteindre 25 ; arbres de compétences interconnectés ; orientations multiples ; progression jusqu'au niveau 15. Point de départ [O] : 16 classes (6 classiques, 10 avancées), sans sous-classe. Le dossier sera une proposition à valider, sans canon inventé, avant toute intégration.
