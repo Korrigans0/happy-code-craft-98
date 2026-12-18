@@ -2,7 +2,7 @@
 
 Proposition documentaire du 18/12/2026. Rien n'est appliqué : aucun code, donnée, entrée du Codex, schéma, migration, réglage ou contenu modifié ; aucune fusion, suppression, renommage ou réécriture ; aucun commit, aucune publication. L'approbation de ce document n'autorise aucune migration : celle-ci demandera un accord distinct.
 
-Dossier lié : rapport initial, rapport d'étape 2 et matrice des 518 entrées (dans les plans archivés du 18/12/2026). Ce document n'est pas un avis juridique.
+Dossier lié : rapport initial, rapport d'étape 2 et matrice des 518 entrées. Ce document n'est pas un avis juridique.
 
 ## 1. Décision prise et principes
 
@@ -67,18 +67,7 @@ Ces lignes ne doivent être ni modifiées ni masquées. Ce personnage Aetheria u
 
 ## 5. Modèle de données proposé
 
-```text
-dnd_sources            dnd_entries                 dnd_entry_texts
-(un document           (une identité stable)       (une ligne par langue)
- par langue)                 |                            |
-      ^                      +---- 1 → 0..2 --------------+
-      +-------------------------------------- source par langue
-                             |
-                  dnd_legacy_links                dnd_entry_history
-                  (ancien identifiant →           (journal de chaque
-                   identité, sans toucher          changement)
-                   à l'ancienne ligne)
-```
+Cinq tables : sources, identités, textes par langue, liens d'héritage (ancien identifiant → identité, sans toucher à l'ancienne ligne) et historique.
 
 **Source** : nom du document, langue, éditeur, version du SRD (5.1), adresse, licence, texte d'attribution, empreinte du fichier, nombre de pages, date de vérification.
 
@@ -145,8 +134,6 @@ Aucune suppression n'est prévue dans cette procédure.
 
 ## 10. Limites
 
-- Les effets complets, capacités de monstres et listes de classes des sorts ne sont pas relus à la main.
-- Les décomptes viennent d'un contrôle automatisé ; ils peuvent évoluer à la relecture.
-- Le modèle est une proposition : noms et champs seront ajustés au moment de la migration.
+Effets complets, capacités de monstres et listes de classes des sorts non relus à la main ; décomptes issus d'un contrôle automatisé ; noms et champs du modèle à ajuster lors de la migration.
 
 Dossier suivant, après validation : conception des classes Aetheria, pour validation avant toute intégration.
