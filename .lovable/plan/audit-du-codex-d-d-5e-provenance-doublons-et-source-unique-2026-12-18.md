@@ -196,3 +196,9 @@ Autres candidats dont les IDs manquaient : Arme élémentaire `82b5632a-a90b-469
 - Achever la matrice de couverture de toutes les entrées et la comparaison de leurs propriétés, puis soumettre une liste explicite d'IDs à fusionner/remplacer/archiver. Aucun de ces changements n'est approuvé par le présent rapport.
 - Les contrôles par UUID ne détectent pas les références anciennes stockées par nom, ni les liens présents dans des documents externes. Ils ne prouvent pas l'absence totale de dépendance.
 - Les versions linguistiques, les âges de dragons, les types de métal, les bonus +1/+2/+3 et les éditions différentes ne sont jamais fusionnés automatiquement.
+
+## 11. Rectifications issues de la matrice individuelle (18/12/2026)
+
+La version détaillée de l’étape 2 et son [annexe de 518 lignes](audit-du-codex-d-d-5e-annexe-matrice-des-518-entrees-2026-12-18.md) prévalent sur les hypothèses initiales ci-dessus. Les textes locaux n’ont pas une licence vérifiée du seul fait qu’une fiche SRD existe. « À vérifier / ne pas republier » s’applique à toute prose locale sans preuve. La mise en privé n’accorde aucune autorisation.
+
+Antidote est de l’équipement non magique couvert par le SRD (FR p. 72 / EN p. 66), non une entrée hors SRD : 43 lignes n’ont pas de fiche couvrante identifiée, 7 rapprochements sont incertains et 49 lignes sont des variantes candidates à préserver. Les écarts Open5e ne sont pas des erreurs des PDF ou du contenu local (Basilic CA 15 dans les deux PDF). La comparaison complète des effets/traductions n’est pas certifiée ; seules la matrice automatisée, les correspondances nominales et les recherches d’UUID sont réalisées. Aucune fusion, suppression, modification, publication ou commit dans cette étape.
