@@ -117,3 +117,12 @@
 - [x] Icônes d'installation 192/512, image de partage stable
 - [x] Tests lançables par une commande ; nettoyage (doublon 404, code mort ; textes alternatifs déjà présents)
 - [ ] Publier ; l'image de partage et les icônes ne seront visibles qu'après publication
+
+## Modernisation de la fiche Aetheria (plan validé le 17/12/2026)
+- [x] Règles et stockage : 4 caractéristiques (0–8), niveau 15, défenses automatiques 10 + Agilité / 10 + Esprit (max 16), PE max 5 + Esprit, catalogues Aetheria, lecture des anciens personnages
+- [x] Nouvelle fiche parchemin calée sur la maquette (champs interactifs, enregistrement automatique, portrait)
+- [x] Création et modification par le parcours commun, vues Compacte / Jeu alimentées par les mêmes données
+- [x] Adaptation tablette / téléphone sans défilement horizontal, impression A4 sur une page
+- [x] Vérifié dans l'aperçu : création, saisie, rechargement, plafonds, 360 / 768 px, impression
+- [ ] Non vérifié en conditions réelles : ancien personnage « Elerion », jeton lié sur la table, lecture seule d'un autre joueur (à contrôler par le propriétaire)
+- [ ] Illustrations décoratives de la maquette (loup, livre, sac, plume, paysage) : remplacées par des icônes, à produire si souhaité

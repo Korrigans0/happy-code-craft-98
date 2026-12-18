@@ -1,71 +1,64 @@
 import type { SystemDefinition, CalculationsAPI } from "./types";
 import { genericStatModifier } from "./types";
-import { WA_ASCENDANCES, WA_CLASSES, WA_TENUES } from "../wa-data";
+import { CLASSES, RACES } from "../aetheria-data";
+import {
+  AETHERIA_DEFENSE_CAP, AETHERIA_MAX_LEVEL, AETHERIA_STAT_MAX, AETHERIA_STAT_MIN,
+  aetheriaDefense, aetheriaPeMax,
+} from "../game-systems/aetheria/sheetModel";
 
-// Aetheria — système phare maison. Stats en modificateur, défense PHY/MAG, monnaie NX.
-// Calculs : mod direct ; PV = 10 + CON * niveau + bonus tenue (déjà géré en BDD).
+// Aetheria — système phare maison. Quatre caractéristiques utilisées directement
+// comme modificateurs, défenses PHY/MAG plafonnées, PE = 5 + Esprit.
+// Les PV max sont saisis sur la fiche (dé de vie par classe) : aucune formule ici.
 const calculations: CalculationsAPI = {
   statModifier: genericStatModifier,
-  maxHp: ({ level, stats }) => 10 + (stats.CON ?? 0) * Math.max(1, level),
-  initiative: ({ stats }) => stats.DEX ?? 0,
+  maxHp: () => 10,
+  initiative: ({ stats }) => stats.AGI ?? 0,
   attackBonus: ({ stats }) => stats.FOR ?? 0,
-  spellSaveDC: ({ stats }) => 10 + Math.max(stats.INT ?? 0, stats.SAG ?? 0),
-  // Défenses Aetheria : 10 + caractéristique + niveau.
-  defenses: ({ stats, level }) => ({
-    phy_def: 10 + (stats.CON ?? 0) + Math.max(1, level),
-    mag_def: 10 + (stats.SAG ?? 0) + Math.max(1, level),
+  defenses: ({ stats }) => ({
+    phy_def: aetheriaDefense(stats.AGI ?? 0),
+    mag_def: aetheriaDefense(stats.ESP ?? 0),
   }),
-  derivedResources: ({ stats, level }) => ({
-    pe: Math.max(0, 2 * ((stats.INT ?? 0) + Math.max(1, level))),
-  }),
+  derivedResources: ({ stats }) => ({ pe: aetheriaPeMax(stats.ESP ?? 0) }),
 };
 
+const stat = (key: string, label: string, longLabel: string) => ({
+  key, label, longLabel, mode: "modifier" as const, default: 0, min: AETHERIA_STAT_MIN, max: AETHERIA_STAT_MAX,
+});
 
 export const AETHERIA_SYSTEM: SystemDefinition = {
   id: "Aetheria",
   label: "Aetheria",
   shortLabel: "AE",
-  description: "Le système natif d'Aetheria VTT. Modificateurs, ascendances et tenues, défense PHY/MAG.",
+  description: "Le système natif d'Aetheria VTT. Quatre caractéristiques, défenses PHY/MAG et points d'énergie.",
   emoji: "⚔️",
   featured: true,
   stats: [
-    { key: "FOR", label: "FOR", longLabel: "Force",        mode: "modifier", default: 0, min: -5, max: 10 },
-    { key: "DEX", label: "DEX", longLabel: "Dextérité",    mode: "modifier", default: 0, min: -5, max: 10 },
-    { key: "CON", label: "CON", longLabel: "Constitution", mode: "modifier", default: 0, min: -5, max: 10 },
-    { key: "INT", label: "INT", longLabel: "Intelligence", mode: "modifier", default: 0, min: -5, max: 10 },
-    { key: "SAG", label: "SAG", longLabel: "Sagesse",      mode: "modifier", default: 0, min: -5, max: 10 },
-    { key: "CHA", label: "CHA", longLabel: "Charisme",     mode: "modifier", default: 0, min: -5, max: 10 },
+    stat("FOR", "FOR", "Force"),
+    stat("AGI", "AGI", "Agilité"),
+    stat("ESP", "ESP", "Esprit"),
+    stat("END", "END", "Endurance"),
   ],
   defenses: [
-    { key: "phy_def", label: "Déf. PHY", hint: "Défense physique", default: 10 },
-    { key: "mag_def", label: "Déf. MAG", hint: "Défense magique", default: 10 },
+    { key: "phy_def", label: "Déf. PHY", hint: "Défense physique", default: 10, max: AETHERIA_DEFENSE_CAP },
+    { key: "mag_def", label: "Déf. MAG", hint: "Défense magique", default: 10, max: AETHERIA_DEFENSE_CAP },
   ],
   resources: [
     { key: "hp", label: "PV", display: "bar", min: 0 },
-    { key: "pe", label: "PE", hint: "Points d'énergie", display: "bar", min: 0 },
-  ],
-  skills: [
-    { key: "athletisme",   label: "Athlétisme",      stat: "FOR" },
-    { key: "acrobaties",   label: "Acrobaties",      stat: "DEX" },
-    { key: "discretion",   label: "Discrétion",      stat: "DEX" },
-    { key: "perception",   label: "Perception",      stat: "SAG" },
-    { key: "intimidation", label: "Intimidation",    stat: "CHA" },
-    { key: "persuasion",   label: "Persuasion",      stat: "CHA" },
-    { key: "arcanes",      label: "Arcanes",         stat: "INT" },
-    { key: "histoire",     label: "Histoire",        stat: "INT" },
-    { key: "medecine",     label: "Médecine",        stat: "SAG" },
+    { key: "pe", label: "PE", hint: "Points d'énergie (max 5 + Esprit)", display: "bar", min: 0 },
   ],
   minLevel: 1,
-  maxLevel: 20,
-  raceLabel: "Ascendance",
-  races: WA_ASCENDANCES,
+  maxLevel: AETHERIA_MAX_LEVEL,
+  raceLabel: "Race",
+  races: RACES.map((r) => r.name),
   classLabel: "Classe",
-  classes: WA_CLASSES,
-  subclassLabel: "Tenue",
-  subclassesByClass: WA_TENUES,
-  currency: "NX",
+  classes: CLASSES.map((c) => c.name),
+  subclassLabel: "Sous-classe",
+  subclassesByClass: Object.fromEntries(
+    CLASSES.filter((c) => c.outfits.length > 0).map((c) => [c.name, c.outfits.map((o) => o.name)]),
+  ),
+  currency: "Or",
   speedUnit: "m",
-  defaultRollHint: "1d20 + mod",
+  defaultRollHint: "1d20 + caractéristique",
   hasSpellcasting: false,
   hasTenues: true,
   hasSanity: false,

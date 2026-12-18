@@ -1,0 +1,103 @@
+import { describe, expect, test } from "bun:test";
+import {
+  AETHERIA_MAX_LEVEL, aetheriaDefense, aetheriaModifier, aetheriaPeMax, buildAetheriaPatch, clampLevel,
+  clampStat, diffPatch, readAetheriaSheet, subclassOptions, withStoredValue,
+  AETHERIA_RACE_NAMES, AETHERIA_CLASS_NAMES,
+} from "./sheetModel";
+import { AETHERIA_SYSTEM } from "@/lib/systems/aetheria";
+
+const LEGACY = {
+  id: "c1", name: "Elerion", race: "Elfe", class: "Arcaniste", level: 1, hp: 10, max_hp: 10,
+  strength: 0, dexterity: 2, intelligence: 3, constitution: 1, armor_class: 12, gold: 7,
+  system_data: {},
+  inventory: JSON.stringify({
+    __aetheria: true, pe: 4, peMax: 5, defMag: 13, redPhys: 1, redMag: 0,
+    armePrincipale: "Bâton", armePrincipaleType: "1d6", armePrincipaleBonus: "+1",
+    competence1: "Arcanes", familierNom: "Brume", choix2: "Voile", inventaireItems: ["Corde", "", "Torche"],
+  }),
+};
+
+describe("Aetheria sheet rules", () => {
+  test("exactly four characteristics, used directly as modifiers", () => {
+    expect(AETHERIA_SYSTEM.stats.map((s) => s.longLabel)).toEqual(["Force", "Agilité", "Esprit", "Endurance"]);
+    expect(aetheriaModifier(3)).toBe(3);
+    expect(AETHERIA_SYSTEM.calculations!.statModifier(AETHERIA_SYSTEM.stats[0], 3)).toBe(3);
+  });
+  test("maximum level is 15 and an existing higher level is not demoted", () => {
+    expect(AETHERIA_MAX_LEVEL).toBe(15);
+    expect(AETHERIA_SYSTEM.maxLevel).toBe(15);
+    expect(clampLevel(20)).toBe(15);
+    expect(clampLevel(0)).toBe(1);
+    expect(clampLevel(18, 18)).toBe(18);
+  });
+  test("defences are 10 + Agilité and 10 + Esprit, capped at 16", () => {
+    expect(aetheriaDefense(9)).toBe(16);
+    expect(aetheriaDefense(2)).toBe(12);
+    const p = buildAetheriaPatch(LEGACY, readAetheriaSheet(LEGACY));
+    expect(p.system_data.defenses).toEqual({ phy_def: 12, mag_def: 13 });
+    expect(p.armor_class).toBe(12);
+    const d = AETHERIA_SYSTEM.calculations!.defenses!({ level: 15, stats: { AGI: 8, ESP: 8 } });
+    expect(d).toEqual({ phy_def: 16, mag_def: 16 });
+  });
+  test("maximum PE is 5 + Esprit", () => {
+    expect(aetheriaPeMax(0)).toBe(5);
+    expect(aetheriaPeMax(3)).toBe(8);
+    expect(AETHERIA_SYSTEM.calculations!.derivedResources!({ level: 9, stats: { ESP: 3 } })).toEqual({ pe: 8 });
+  });
+  test("characteristics edited on the sheet stay within 0 and 8", () => {
+    expect(clampStat(-2)).toBe(0);
+    expect(clampStat(12)).toBe(8);
+  });
+  test("races, classes and sub-classes come from the Aetheria catalogue", () => {
+    expect(AETHERIA_SYSTEM.races).toEqual(AETHERIA_RACE_NAMES);
+    expect(AETHERIA_SYSTEM.classes).toEqual(AETHERIA_CLASS_NAMES);
+    expect(AETHERIA_SYSTEM.classes).toContain("Artilleur Arcanique");
+    expect(AETHERIA_SYSTEM.classes).not.toContain("Croyant");
+    expect(subclassOptions("Guerrier")).toContain("Champion (Voie de la Discipline)");
+    expect(withStoredValue(AETHERIA_CLASS_NAMES, "Sorcier")[0]).toBe("Sorcier");
+  });
+});
+
+describe("Aetheria sheet storage", () => {
+  test("an old character stored in the inventory JSON keeps all its data", () => {
+    const s = readAetheriaSheet(LEGACY);
+    expect(s.stats).toEqual({ FOR: 0, AGI: 2, ESP: 3, END: 1 });
+    expect([s.pe, s.redPhy, s.gold]).toEqual([4, "1", 7]);
+    expect(s.weapons[0]).toEqual({ name: "Bâton", die: "1d6", bonus: "+1" });
+    expect([s.skills[0], s.companion.name, s.classSkills.choices[1]]).toEqual(["Arcanes", "Brume", "Voile"]);
+    expect(s.inventory.slice(0, 3)).toEqual(["Corde", "", "Torche"]);
+    expect(s.inventory).toHaveLength(8);
+  });
+  test("system_data wins over legacy sources", () => {
+    const s = readAetheriaSheet({
+      ...LEGACY,
+      system_data: { stats: { FOR: 4, AGI: 1, ESP: 0, END: 2 }, defenses: { mag_def: 11 }, resources: { pe: 2 } },
+    });
+    expect(s.stats.FOR).toBe(4);
+    expect(s.pe).toBe(2);
+  });
+  test("out-of-rule legacy values are read as stored, never rewritten on read", () => {
+    expect(readAetheriaSheet({ id: "x", strength: 10, dexterity: -1 }).stats).toMatchObject({ FOR: 10, AGI: -1 });
+  });
+  test("a new character starts at 0 in every characteristic", () => {
+    expect(readAetheriaSheet({ system: "Aetheria", strength: 10 }).stats).toEqual({ FOR: 0, AGI: 0, ESP: 0, END: 0 });
+  });
+  test("saving writes system_data and mirror columns, keeps unknown keys and never touches inventory", () => {
+    const character = { ...LEGACY, system_data: { custom: { keep: true }, aetheria: { extra: 1 } } };
+    const sheet = readAetheriaSheet(character);
+    sheet.stats.FOR = 3;
+    const patch = buildAetheriaPatch(character, sheet);
+    expect("inventory" in patch).toBe(false);
+    expect([patch.strength, patch.dexterity, patch.intelligence, patch.constitution]).toEqual([3, 2, 3, 1]);
+    expect(patch.system_data.custom).toEqual({ keep: true });
+    expect(patch.system_data.aetheria.extra).toBe(1);
+    expect(patch.system_data.stats).toEqual({ FOR: 3, AGI: 2, ESP: 3, END: 1 });
+    expect(readAetheriaSheet({ ...character, ...patch })).toEqual(sheet);
+  });
+  test("only changed columns are sent", () => {
+    const sheet = readAetheriaSheet(LEGACY);
+    const before = buildAetheriaPatch(LEGACY, sheet);
+    const after = buildAetheriaPatch(LEGACY, { ...sheet, hp: 6 });
+    expect(diffPatch(before, after)).toEqual({ hp: 6 });
+  });
+});

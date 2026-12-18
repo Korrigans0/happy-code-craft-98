@@ -33,6 +33,9 @@ function rawStats(character: AnyChar, system: SystemDefinition): Record<string, 
     CHA: character?.charisma,
     FOR: character?.strength,
     SAG: character?.wisdom,
+    AGI: character?.dexterity,
+    ESP: character?.intelligence,
+    END: character?.constitution,
   };
   const out: Record<string, number> = {};
   for (const s of system.stats) {

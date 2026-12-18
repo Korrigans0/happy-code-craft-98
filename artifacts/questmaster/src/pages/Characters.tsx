@@ -14,7 +14,6 @@ import Footer from "@/components/Footer";
 import CharacterCard from "@/components/characters/CharacterCard";
 import CharacterForm from "@/components/characters/CharacterForm";
 import SheetViewSwitcher from "@/components/characters/sheets/SheetViewSwitcher";
-import AetheriaCharacterSheet from "@/components/characters/AetheriaCharacterSheet";
 import PageAmbiance from "@/components/fantasy/PageAmbiance";
 import PlanLimitBanner from "@/components/PlanLimitBanner";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
@@ -158,7 +157,6 @@ const Characters = () => {
   // États des modales
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isAetheriaFormOpen, setIsAetheriaFormOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null);
   /** Système sélectionné lors de la création (Aetheria, D&D 5e, Glyphes, etc.). */
@@ -235,7 +233,6 @@ const Characters = () => {
         }
       } else {
         setIsFormOpen(false);
-        setIsAetheriaFormOpen(false);
         setSelectedCharacter(null);
       }
     },
@@ -348,9 +345,7 @@ const Characters = () => {
     setIsSelectorOpen(false);
     resetEditSession();
     setPendingSystem(systemId);
-    if (systemId === "Aetheria") {
-      setIsAetheriaFormOpen(true);
-    } else if (SYSTEMS_WITH_DEDICATED_SHEET.has(systemId)) {
+    if (SYSTEMS_WITH_DEDICATED_SHEET.has(systemId)) {
       // Ouvre directement la fiche dédiée du système en mode édition (création).
       setSelectedCharacter({ system: systemId } as Character);
       setIsSheetOpen(true);
@@ -370,9 +365,7 @@ const Characters = () => {
         (() => { try { return JSON.parse(character.inventory || "{}").__aetheria; } catch { return false; } })();
     const resolved = sys || (isAetheria ? "Aetheria" : "Worlds Awakening");
     setPendingSystem(resolved);
-    if (isAetheria) {
-      setIsAetheriaFormOpen(true);
-    } else if (SYSTEMS_WITH_DEDICATED_SHEET.has(resolved)) {
+    if (isAetheria || SYSTEMS_WITH_DEDICATED_SHEET.has(resolved)) {
       setIsSheetOpen(true);
     } else {
       setIsFormOpen(true);
@@ -396,13 +389,13 @@ const Characters = () => {
   // Pré-tiré : retour à la campagne quand la fiche est fermée.
   useEffect(() => {
     if (!pregenCampaignId || !pregenOpenedRef.current) return;
-    const anyOpen = isFormOpen || isAetheriaFormOpen || isSheetOpen || isSelectorOpen;
+    const anyOpen = isFormOpen || isSheetOpen || isSelectorOpen;
     if (anyOpen) { sawPregenOpenRef.current = true; return; }
     if (sawPregenOpenRef.current) {
       queryClient.invalidateQueries({ queryKey: ["pregens", pregenCampaignId] });
       navigate(`/campaigns/${pregenCampaignId}?tab=members`);
     }
-  }, [pregenCampaignId, isFormOpen, isAetheriaFormOpen, isSheetOpen, isSelectorOpen, navigate, queryClient]);
+  }, [pregenCampaignId, isFormOpen, isSheetOpen, isSelectorOpen, navigate, queryClient]);
 
   const handleDelete = useCallback((id: string) => {
     setCharacterToDelete(id);
@@ -572,20 +565,6 @@ const Characters = () => {
             onSave={handleSave}
             onCancel={() => { setIsFormOpen(false); setSelectedCharacter(null); }}
           />
-        </SheetContent>
-      </Sheet>
-
-      {/* ── FORMULAIRE AETHERIA ──────────────────────────── */}
-      <Sheet open={isAetheriaFormOpen} onOpenChange={setIsAetheriaFormOpen}>
-        <SheetContent side="right" className="w-full p-0 sm:max-w-2xl">
-          {isAetheriaFormOpen && (
-            <AetheriaCharacterSheet
-              character={selectedCharacter || {} as Character}
-              onSave={handleSave}
-              onClose={() => { setIsAetheriaFormOpen(false); setSelectedCharacter(null); }}
-              editable={true}
-            />
-          )}
         </SheetContent>
       </Sheet>
 

@@ -1974,5 +1974,6 @@ export function calculatePE(esprit: number): number {
 }
 
 export function calculateModifier(stat: number): number {
-  return Math.floor((stat - 10) / 2);
+  // Aetheria uses the characteristic itself as the modifier.
+  return stat;
 }

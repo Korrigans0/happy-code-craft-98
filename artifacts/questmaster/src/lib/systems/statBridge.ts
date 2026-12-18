@@ -16,6 +16,10 @@ export const LEGACY_FIELD_BY_STAT: Record<string, string> = {
   SAG: "wisdom",
   WIS: "wisdom",
   CHA: "charisma",
+  // Aetheria: four characteristics mirrored on the columns its sheet always used.
+  AGI: "dexterity",
+  ESP: "intelligence",
+  END: "constitution",
 };
 
 export function legacyField(statKey: string): string | undefined {
