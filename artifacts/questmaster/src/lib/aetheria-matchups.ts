@@ -5,7 +5,8 @@
 //
 // Casual : guerrier, rodeur, arcaniste, gardien-primordial, pugiliste
 // Avancées : maitre-lame-elementaire, danseur-brume, lie-demoniaque,
-//            artilleur-arcanique, maitre-arme, exorciste
+//            artilleur-arcanique, maitre-arme
+// "exorciste" is no longer an Aetheria class (owner decision); its entries below await validation before removal.
 // ============================================================
 
 export type MatchupLevel =

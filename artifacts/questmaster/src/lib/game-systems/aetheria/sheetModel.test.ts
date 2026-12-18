@@ -56,8 +56,8 @@ describe("Aetheria sheet rules", () => {
   test("races and classes come from the Aetheria catalogue only", () => {
     expect(AETHERIA_RACE_NAMES).toEqual(RACES.map((r) => r.name));
     expect(AETHERIA_CLASS_NAMES).toEqual(CLASSES.map((c) => c.name));
-    expect(AETHERIA_RACE_NAMES).toHaveLength(18);
-    expect(AETHERIA_CLASS_NAMES).toHaveLength(17);
+    expect(AETHERIA_RACE_NAMES).toHaveLength(16);
+    expect(AETHERIA_CLASS_NAMES).toHaveLength(16);
     const notClasses = [
       ...CLASSES.flatMap((c) => [c.baseAbility.name, ...c.outfits.map((o) => o.name)]),
       ...CONDITIONS.map((c) => c.name), ...FACTIONS.map((f) => f.name), ...KINGDOMS.map((k) => k.name),
@@ -97,31 +97,53 @@ describe("Aetheria sheet rules", () => {
 });
 
 describe("Aetheria catalogue consistency", () => {
-  test("root catalogue is 18 races and 17 classes with unique ids", () => {
+  test("root catalogue is 16 races and 16 classes with unique ids", () => {
     expect(RACES.map((r) => r.id)).toEqual([
-      "humain", "nain", "elfe", "demi-orc", "halfelin", "nereens", "aeriens", "ignaris", "terrak", "noctaris",
+      "humain", "nain", "elfe", "nereens", "aeriens", "ignaris", "terrak", "noctaris",
       "lumeni", "varagn", "brumegrot", "goliath", "korril", "morvar", "dolmenide", "altere-nebulis",
     ]);
     expect(CLASSES.map((c) => c.id)).toEqual([
       "artilleur-arcanique", "pugiliste", "maitre-arme", "guerrier", "arcaniste", "danseur-brume",
-      "gardien-primordial", "lie-demoniaque", "rodeur", "maitre-lame-elementaire", "exorciste", "berserker",
+      "gardien-primordial", "lie-demoniaque", "rodeur", "maitre-lame-elementaire", "berserker",
       "forgemage", "totemiste", "sanguimagus", "traqueur", "eveilleur",
     ]);
+  });
+  test("Demi-Orc, Halfelin and Exorciste are not Aetheria choices; Worlds Awakening and old sheets keep them", () => {
+    for (const race of ["Demi-Orc", "Halfelin"]) {
+      expect(AETHERIA_SYSTEM.races).not.toContain(race);
+      expect(getSystemConfig("Aetheria").races).not.toContain(race);
+      expect(getSystemConfig("Worlds Awakening").races).toContain(race);
+      const old = readAetheriaSheet({ id: "x", system: "Aetheria", race });
+      expect(old.race).toBe(race);
+      expect(withStoredValue(AETHERIA_RACE_NAMES, race)[0]).toBe(race);
+      expect(catalogueLabel(AETHERIA_RACE_NAMES, race)).toBe(`${race} (hors catalogue)`);
+      expect(buildAetheriaPatch({ id: "x", race }, { ...old, hp: 3 }).race).toBe(race);
+    }
+    expect(AETHERIA_SYSTEM.classes).not.toContain("Exorciste");
+    expect(getSystemConfig("Aetheria").classes).not.toContain("Exorciste");
+    expect(WA_TENUES.Croyant).toContain("Exorciste");
+    expect(readAetheriaSheet({ id: "x", class: "Exorciste" }).className).toBe("Exorciste");
+    expect(catalogueLabel(AETHERIA_CLASS_NAMES, "Exorciste")).toBe("Exorciste (hors catalogue)");
+  });
+  test("no Worlds Awakening class is an Aetheria choice", () => {
+    for (const name of WA_CLASSES) expect(AETHERIA_SYSTEM.classes).not.toContain(name);
   });
   test("the rules declare no sub-class mechanic", () => {
     expect(Object.keys(GAME_RULES).filter((k) => /subclass/i.test(k))).toEqual([]);
     expect(JSON.stringify(GAME_RULES)).not.toMatch(/sous-classe|subclass/i);
   });
-  // Known malformed entries awaiting the owner's decision: a class id used as raceId.
+  // Known entries awaiting the owner's decision: a class id used as raceId, and the affinity of the
+  // retired Demi-Orc race (inert: no catalogue race resolves to it).
   // Any other invalid reference fails here; update this list once the data is corrected.
-  test("affinities only reference root races and classes, apart from the two reported entries", () => {
+  test("affinities only reference root races and classes, apart from the three reported entries", () => {
     expect(findInvalidAffinities()).toEqual([
       { index: 12, raceId: "pugiliste", classId: "pugiliste", invalid: ["raceId"] },
+      { index: 14, raceId: "demi-orc", classId: "guerrier", invalid: ["raceId"] },
       { index: 15, raceId: "lie-demoniaque", classId: "lie-demoniaque", invalid: ["raceId"] },
     ]);
   });
-  test("races without affinity are the six reported ones, all kept in the catalogue", () => {
-    expect(racesWithoutAffinity()).toEqual(["elfe", "halfelin", "korril", "morvar", "dolmenide", "altere-nebulis"]);
+  test("races without affinity are the five reported ones, all kept in the catalogue", () => {
+    expect(racesWithoutAffinity()).toEqual(["elfe", "korril", "morvar", "dolmenide", "altere-nebulis"]);
   });
 });
 
