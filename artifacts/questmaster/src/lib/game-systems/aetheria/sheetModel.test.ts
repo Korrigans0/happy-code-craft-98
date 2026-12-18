@@ -6,9 +6,10 @@ import {
 } from "./sheetModel";
 import { AETHERIA_SYSTEM } from "@/lib/systems/aetheria";
 import { visibleSubclass } from "@/lib/systems";
+import { CLASS_MATCHUPS, MATCHUP_LOOPS } from "@/lib/aetheria-matchups";
 import { getSystemConfig, WA_CLASSES, WA_TENUES } from "@/lib/game-systems";
 import {
-  CLASSES, CONDITIONS, FACTIONS, GAME_RULES, KINGDOMS, RACES, findInvalidAffinities, racesWithoutAffinity,
+  CLASSES, CONDITIONS, FACTIONS, AFFINITIES, GAME_RULES, KINGDOMS, RACES, findInvalidAffinities, racesWithoutAffinity,
 } from "@/lib/aetheria-data";
 
 const LEGACY = {
@@ -132,15 +133,27 @@ describe("Aetheria catalogue consistency", () => {
     expect(Object.keys(GAME_RULES).filter((k) => /subclass/i.test(k))).toEqual([]);
     expect(JSON.stringify(GAME_RULES)).not.toMatch(/sous-classe|subclass/i);
   });
-  // Known entries awaiting the owner's decision: a class id used as raceId, and the affinity of the
-  // retired Demi-Orc race (inert: no catalogue race resolves to it).
+  // Known malformed entries awaiting the owner's decision: a class id used as raceId.
   // Any other invalid reference fails here; update this list once the data is corrected.
-  test("affinities only reference root races and classes, apart from the three reported entries", () => {
+  test("affinities only reference root races and classes, apart from the two reported entries", () => {
     expect(findInvalidAffinities()).toEqual([
       { index: 12, raceId: "pugiliste", classId: "pugiliste", invalid: ["raceId"] },
-      { index: 14, raceId: "demi-orc", classId: "guerrier", invalid: ["raceId"] },
-      { index: 15, raceId: "lie-demoniaque", classId: "lie-demoniaque", invalid: ["raceId"] },
+      { index: 14, raceId: "lie-demoniaque", classId: "lie-demoniaque", invalid: ["raceId"] },
     ]);
+  });
+  test("no active Aetheria data mentions Demi-Orc, Halfelin or Exorciste", () => {
+    const active = JSON.stringify([RACES, CLASSES, AFFINITIES, CLASS_MATCHUPS, MATCHUP_LOOPS]);
+    expect(active).not.toMatch(/demi-orc|halfelin|exorciste/i);
+  });
+  test("class matchups and loops only reference root classes, and no relation was substituted", () => {
+    const ids = new Set(CLASSES.map((c) => c.id));
+    for (const m of CLASS_MATCHUPS) {
+      expect(ids.has(m.classId)).toBe(true);
+      for (const r of [...m.strengths, ...m.weaknesses, ...(m.specialRelations ?? [])]) expect(ids.has(r.againstClassId)).toBe(true);
+    }
+    for (const l of MATCHUP_LOOPS) for (const id of l.loop) expect(ids.has(id)).toBe(true);
+    expect(MATCHUP_LOOPS.find((l) => l.id === "triangle-spirituel")!.loop).toEqual(["lie-demoniaque", "gardien-primordial"]);
+    expect(CLASS_MATCHUPS).toHaveLength(10);
   });
   test("races without affinity are the five reported ones, all kept in the catalogue", () => {
     expect(racesWithoutAffinity()).toEqual(["elfe", "korril", "morvar", "dolmenide", "altere-nebulis"]);

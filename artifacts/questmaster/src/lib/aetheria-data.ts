@@ -1453,17 +1453,6 @@ export const AFFINITIES: RaceClassAffinity[] = [
     ],
   },
   {
-    raceId: "demi-orc",
-    classId: "guerrier",
-    level: "majeure",
-    loreReason: "Le sang orc résonne naturellement avec la Voie du Berserker du Guerrier.",
-    bonusChoices: [
-      { id: "demiorc-berserk-1", description: "+2 PV en Rage" },
-      { id: "demiorc-berserk-2", description: "+1 dégâts sur attaques lourdes" },
-      { id: "demiorc-berserk-3", description: "+1 Endurance pour résister aux conditions" },
-    ],
-  },
-  {
     raceId: "lie-demoniaque",
     classId: "lie-demoniaque",
     level: "majeure",

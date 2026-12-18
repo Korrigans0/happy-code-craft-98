@@ -6,7 +6,7 @@
 // Casual : guerrier, rodeur, arcaniste, gardien-primordial, pugiliste
 // Avancées : maitre-lame-elementaire, danseur-brume, lie-demoniaque,
 //            artilleur-arcanique, maitre-arme
-// "exorciste" is no longer an Aetheria class (owner decision); its entries below await validation before removal.
+// "exorciste" is excluded: it is not an Aetheria class (owner decision) and must not appear in any matchup or loop.
 // ============================================================
 
 export type MatchupLevel =
@@ -125,7 +125,6 @@ export const CLASS_MATCHUPS: ClassMatchupData[] = [
       { againstClassId: "guerrier", level: "fort", note: "Les dégâts élémentaires contournent l'armure intermédiaire" },
     ],
     weaknesses: [
-      { againstClassId: "exorciste", level: "faible", note: "Le Verbe Purificateur perturbe l'infusion élémentaire" },
       { againstClassId: "artilleur-arcanique", level: "faible", note: "Souffre à distance avant de fermer le contact" },
     ],
   },
@@ -151,7 +150,6 @@ export const CLASS_MATCHUPS: ClassMatchupData[] = [
       { againstClassId: "arcaniste", level: "fort", note: "Résistance magique innée" },
     ],
     weaknesses: [
-      { againstClassId: "exorciste", level: "tres-faible", note: "Bannissement et radiance ciblent directement la corruption" },
       { againstClassId: "guerrier", level: "faible", note: "Pure brutalité brise les transformations (Voie Berserker)" },
     ],
   },
@@ -181,22 +179,6 @@ export const CLASS_MATCHUPS: ClassMatchupData[] = [
       { againstClassId: "artilleur-arcanique", level: "faible", note: "Souffre à distance" },
     ],
   },
-  {
-    classId: "exorciste",
-    roleDescription: "Anti-corruption, dégâts radiants, soutien sacré",
-    playCasual: "Je purifie, je bannis, je soigne. Dans cet ordre.",
-    strengths: [
-      { againstClassId: "lie-demoniaque", level: "tres-fort", note: "Counter direct : Verbe Purificateur réduit la Corruption" },
-      { againstClassId: "maitre-lame-elementaire", level: "fort", note: "La purification dissipe l'infusion élémentaire" },
-    ],
-    weaknesses: [
-      { againstClassId: "danseur-brume", level: "faible", note: "Difficulté à cibler une menace insaisissable" },
-      { againstClassId: "artilleur-arcanique", level: "faible", note: "Souffre à distance avant de pouvoir bannir" },
-    ],
-    specialRelations: [
-      { againstClassId: "gardien-primordial", level: "special", note: "Soutiens sacrés complémentaires : protection physique + spirituelle" },
-    ],
-  },
 ];
 
 // ── Boucles de matchups (style pierre-feuille-ciseaux) ──────
@@ -218,9 +200,10 @@ export const MATCHUP_LOOPS: MatchupLoop[] = [
   {
     id: "triangle-spirituel",
     label: "Triangle Spirituel",
-    description: "Lié Démoniaque corrompt le Gardien, Exorciste bannit le Lié Démoniaque, Gardien protège l'Exorciste.",
+    description: "Lié Démoniaque corrompt le Gardien.",
     color: "#a855f7",
-    loop: ["lie-demoniaque", "gardien-primordial", "exorciste", "lie-demoniaque"],
+    // Open chain (not closed on its first class): only this relation remains, nothing was substituted.
+    loop: ["lie-demoniaque", "gardien-primordial"],
   },
   {
     id: "triangle-martial",

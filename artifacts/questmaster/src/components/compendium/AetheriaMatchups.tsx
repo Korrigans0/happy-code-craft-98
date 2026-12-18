@@ -195,7 +195,8 @@ function MatchupLoops() {
       </h3>
       {MATCHUP_LOOPS.map(loop => {
         // Cycle: dernier == premier → on retire le doublon
-        const nodes = loop.loop[loop.loop.length - 1] === loop.loop[0]
+        const closed = loop.loop[loop.loop.length - 1] === loop.loop[0];
+        const nodes = closed
           ? loop.loop.slice(0, -1)
           : loop.loop;
         const n = nodes.length;
@@ -255,6 +256,8 @@ function MatchupLoops() {
 
                 {/* Arêtes orientées (A bat B) */}
                 {points.map((p, i) => {
+                  // An open chain has no edge from its last class back to the first.
+                  if (!closed && i === n - 1) return null;
                   const next = points[(i + 1) % n];
                   // Raccourci pour ne pas chevaucher les nœuds
                   const dx = next.x - p.x;
