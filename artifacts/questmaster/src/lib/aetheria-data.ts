@@ -536,7 +536,7 @@ export const CLASSES: AetheriaClass[] = [
     tier: "advanced",
     tagline: "Tir, cadence, précision arcanique.",
     description: "Spécialiste des armes à feu énergétiques alimentées par des gemmes arcaniques. Il mêle technologie et magie dans un style de combat unique.",
-    identity: "Contrôle la distance et dicte le rythme du combat. Versatile selon la tenue choisie.",
+    identity: "Contrôle la distance et dicte le rythme du combat.",
     primaryStat: "Agilité",
     secondaryStat: "Esprit",
     hpDie: "1d8",
@@ -1435,13 +1435,6 @@ export const AFFINITIES: RaceClassAffinity[] = [
     ],
   },
   {
-    raceId: "pugiliste",
-    classId: "pugiliste",
-    level: "majeure",
-    loreReason: "— Classe sans race attitrée, ouverte à tous.",
-    bonusChoices: [],
-  },
-  {
     raceId: "varagn",
     classId: "pugiliste",
     level: "majeure",
@@ -1451,13 +1444,6 @@ export const AFFINITIES: RaceClassAffinity[] = [
       { id: "varagn-pugil-2", description: "+1 à la Parade en forme de fusion" },
       { id: "varagn-pugil-3", description: "+1 jet de Riposte parfaite" },
     ],
-  },
-  {
-    raceId: "lie-demoniaque",
-    classId: "lie-demoniaque",
-    level: "majeure",
-    loreReason: "— Classe thématique.",
-    bonusChoices: [],
   },
 ];
 
@@ -1864,16 +1850,20 @@ export const GAME_RULES = {
 // ============================================================
 
 /**
- * Affinities whose raceId or classId is not a root entry of RACES / CLASSES.
- * Data is reported as is, never repaired by guessing.
+ * Race/class affinities that do not point to a root race and a root class.
+ * `mixed` flags a class id used as raceId (or a race id used as classId).
+ * Entries are reported as is, never repaired by guessing.
  */
-export function findInvalidAffinities(): { index: number; raceId: string; classId: string; invalid: ("raceId" | "classId")[] }[] {
+export function findInvalidAffinities(): {
+  index: number; raceId: string; classId: string; invalid: ("raceId" | "classId" | "mixed")[];
+}[] {
   const raceIds = new Set(RACES.map((r) => r.id));
   const classIds = new Set(CLASSES.map((c) => c.id));
   return AFFINITIES.flatMap((a, index) => {
-    const invalid: ("raceId" | "classId")[] = [];
+    const invalid: ("raceId" | "classId" | "mixed")[] = [];
     if (!raceIds.has(a.raceId)) invalid.push("raceId");
     if (!classIds.has(a.classId)) invalid.push("classId");
+    if (classIds.has(a.raceId) || raceIds.has(a.classId)) invalid.push("mixed");
     return invalid.length > 0 ? [{ index, raceId: a.raceId, classId: a.classId, invalid }] : [];
   });
 }

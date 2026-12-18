@@ -1,7 +1,7 @@
 // Compendium — page de codex multi-systèmes.
 //
 // Chaque système possède son propre onglet et son propre contenu :
-// - Aetheria   : bestiaire + codex lore + matchups (composants existants)
+// - Aetheria   : bestiaire + codex lore + classes + relations de classes (données Aetheria uniquement)
 // - WA         : bestiaire WA + codex + histoire (composants existants)
 // - D&D 5e     : monstres + sorts + objets magiques (tables filtrées par system)
 // - Homebrew   : créations personnelles MJ (toutes tables, scope = custom_personal)
@@ -22,7 +22,8 @@ const WACodex = lazy(() => import("@/components/compendium/WACodex"));
 const WAHistoire = lazy(() => import("@/components/compendium/WAHistoire"));
 const WAWeapons = lazy(() => import("@/components/compendium/WAWeapons"));
 const AetheriaBestiary = lazy(() => import("@/components/compendium/AetheriaBestiary"));
-const AetheriaMatchups = lazy(() => import("@/components/compendium/AetheriaMatchups"));
+const AetheriaClassCatalogue = lazy(() => import("@/components/compendium/AetheriaClassCatalogue"));
+const AetheriaClassRelations = lazy(() => import("@/components/compendium/AetheriaClassRelations"));
 const MonstersList = lazy(() => import("@/components/compendium/MonstersList"));
 const SpellsList = lazy(() => import("@/components/compendium/SpellsList"));
 const ItemsList = lazy(() => import("@/components/compendium/ItemsList"));
@@ -44,6 +45,7 @@ const CodexFallback = () => (
 
 import { useAuth } from "@/hooks/useAuth";
 import { RACES, FACTIONS, KINGDOMS, CONTINENTS, PRIMORDIAL_FORCES } from "@/lib/aetheria-data";
+import { filterAetheriaRaces } from "@/lib/aetheria-codex";
 import { SYSTEM_LIST } from "@/lib/systems";
 import SEO from "@/components/SEO";
 import PageAmbiance from "@/components/fantasy/PageAmbiance";
@@ -63,7 +65,9 @@ const COMPENDIUM_SEO = (
 );
 
 // ── Codex Aetheria : lore ───────────
-const AetheriaLore = () => (
+const AetheriaLore = ({ searchQuery = "" }: { searchQuery?: string }) => {
+  const races = filterAetheriaRaces(searchQuery);
+  return (
   <div className="space-y-6">
     <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 flex items-start gap-4">
       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 text-2xl">📖</div>
@@ -96,9 +100,10 @@ const AetheriaLore = () => (
       </div>
     </div>
     <div>
-      <h3 className="font-display text-base font-semibold mb-3 flex items-center gap-2"><Users className="h-4 w-4 text-green-400" /> Races ({RACES.length})</h3>
+      <h3 className="font-display text-base font-semibold mb-3 flex items-center gap-2"><Users className="h-4 w-4 text-green-400" /> Races ({races.length === RACES.length ? RACES.length : `${races.length} sur ${RACES.length}`})</h3>
       <div className="flex flex-wrap gap-2">
-        {RACES.map((r) => (
+        {races.length === 0 && <p className="text-xs italic text-muted-foreground">Aucune race Aetheria ne correspond à cette recherche.</p>}
+        {races.map((r) => (
           <div key={r.id} className="flex items-center gap-1.5 rounded-full border border-border bg-card/50 px-3 py-1" title={r.tagline}>
             <span>{r.emoji}</span><span className="text-xs font-medium">{r.name}</span>
           </div>
@@ -129,7 +134,8 @@ const AetheriaLore = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 // ── Codex générique pour D&D / Homebrew ──────
 // Deux sources : le contenu OFFICIEL (SRD 5.1) pour les
@@ -318,23 +324,29 @@ const Compendium = () => {
           {/* Contenu spécifique par système */}
           {system === "Aetheria" && (
             <Tabs value={aetheriaTab} onValueChange={setAetheriaTab} className="w-full">
-              <TabsList className="flex gap-1 bg-muted/50 p-1 mb-6">
+              <TabsList className="flex h-auto flex-wrap justify-start gap-1 bg-muted/50 p-1 mb-6">
                 <TabsTrigger value="aetheria-bestiary" className="text-xs sm:text-sm flex items-center gap-1.5">
                   <Skull className="h-3.5 w-3.5" /> Bestiaire
                 </TabsTrigger>
                 <TabsTrigger value="aetheria-codex" className="text-xs sm:text-sm flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5" /> Codex & Lore
                 </TabsTrigger>
-                <TabsTrigger value="aetheria-matchups" className="text-xs sm:text-sm flex items-center gap-1.5">
-                  <Swords className="h-3.5 w-3.5" /> Matchups
+                <TabsTrigger value="aetheria-classes" className="text-xs sm:text-sm flex items-center gap-1.5">
+                  <Shield className="h-3.5 w-3.5" /> Classes
+                </TabsTrigger>
+                <TabsTrigger value="aetheria-relations" className="text-xs sm:text-sm flex items-center gap-1.5">
+                  <Swords className="h-3.5 w-3.5" /> Relations de classes
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="aetheria-bestiary">
                 <Suspense fallback={<CodexFallback />}><AetheriaBestiary isGM={false} searchQuery={searchQuery} /></Suspense>
               </TabsContent>
-              <TabsContent value="aetheria-codex"><AetheriaLore /></TabsContent>
-              <TabsContent value="aetheria-matchups">
-                <Suspense fallback={<CodexFallback />}><AetheriaMatchups /></Suspense>
+              <TabsContent value="aetheria-codex"><AetheriaLore searchQuery={searchQuery} /></TabsContent>
+              <TabsContent value="aetheria-classes">
+                <Suspense fallback={<CodexFallback />}><AetheriaClassCatalogue searchQuery={searchQuery} /></Suspense>
+              </TabsContent>
+              <TabsContent value="aetheria-relations">
+                <Suspense fallback={<CodexFallback />}><AetheriaClassRelations /></Suspense>
               </TabsContent>
             </Tabs>
           )}

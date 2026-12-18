@@ -133,13 +133,13 @@ describe("Aetheria catalogue consistency", () => {
     expect(Object.keys(GAME_RULES).filter((k) => /subclass/i.test(k))).toEqual([]);
     expect(JSON.stringify(GAME_RULES)).not.toMatch(/sous-classe|subclass/i);
   });
-  // Known malformed entries awaiting the owner's decision: a class id used as raceId.
-  // Any other invalid reference fails here; update this list once the data is corrected.
-  test("affinities only reference root races and classes, apart from the two reported entries", () => {
-    expect(findInvalidAffinities()).toEqual([
-      { index: 12, raceId: "pugiliste", classId: "pugiliste", invalid: ["raceId"] },
-      { index: 14, raceId: "lie-demoniaque", classId: "lie-demoniaque", invalid: ["raceId"] },
-    ]);
+  test("every affinity links a root race to a root class, never a class to itself", () => {
+    expect(findInvalidAffinities()).toEqual([]);
+    for (const id of ["pugiliste", "lie-demoniaque"]) {
+      expect(AFFINITIES.some((a) => a.raceId === id)).toBe(false);
+      expect(CLASSES.some((c) => c.id === id)).toBe(true);
+      expect(RACES.some((r) => r.id === id)).toBe(false);
+    }
   });
   test("no active Aetheria data mentions Demi-Orc, Halfelin or Exorciste", () => {
     const active = JSON.stringify([RACES, CLASSES, AFFINITIES, CLASS_MATCHUPS, MATCHUP_LOOPS]);

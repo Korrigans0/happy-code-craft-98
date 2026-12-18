@@ -1,9 +1,12 @@
 // ============================================================
 // MATCHUPS AETHERIA — Données forces & faiblesses entre classes
 // ============================================================
-// Liste officielle des classes (alignée sur src/lib/aetheria-data.ts) :
+// HISTORICAL declarations, kept untouched as the source of the class relations.
+// They are never displayed directly: aetheria-class-relations.ts classifies each
+// one as active (stated from both sides) or pending (to be validated by the owner).
+// Classes citées (alignées sur src/lib/aetheria-data.ts) :
 //
-// Casual : guerrier, rodeur, arcaniste, gardien-primordial, pugiliste
+// Classiques : guerrier, rodeur, arcaniste, gardien-primordial, pugiliste
 // Avancées : maitre-lame-elementaire, danseur-brume, lie-demoniaque,
 //            artilleur-arcanique, maitre-arme
 // "exorciste" is excluded: it is not an Aetheria class (owner decision) and must not appear in any matchup or loop.
@@ -214,24 +217,7 @@ export const MATCHUP_LOOPS: MatchupLoop[] = [
   },
 ];
 
-// ── Helpers ─────────────────────────────────────────────────
-export function getMatchupData(classId: string): ClassMatchupData | undefined {
-  return CLASS_MATCHUPS.find(m => m.classId === classId);
-}
-
-export function getMatchupBetween(
-  fromClassId: string,
-  toClassId: string,
-): Matchup | undefined {
-  const data = getMatchupData(fromClassId);
-  if (!data) return undefined;
-  return (
-    data.strengths.find(m => m.againstClassId === toClassId) ||
-    data.weaknesses.find(m => m.againstClassId === toClassId) ||
-    data.specialRelations?.find(m => m.againstClassId === toClassId)
-  );
-}
-
+// ── Display helpers (relations themselves are read through aetheria-class-relations.ts) ──
 export function getMatchupColor(level: MatchupLevel): string {
   switch (level) {
     case "tres-fort": return "#10b981";

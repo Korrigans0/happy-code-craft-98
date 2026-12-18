@@ -1,10 +1,9 @@
 // Game system definitions — Aetheria VTT
 //
-// Source de données centrale : src/lib/aetheria-data.ts
-// Ce fichier ré-exporte les données Aetheria et conserve les constantes
-// "Worlds Awakening" historiques (mécaniques de fiches) pour compatibilité.
-
-export * from "./aetheria-data";
+// Ce fichier porte la configuration multi-système et les constantes
+// "Worlds Awakening" historiques (mécaniques de fiches). Il ne ré-exporte
+// aucune donnée Aetheria : celles-ci s'importent depuis src/lib/aetheria-data.ts,
+// afin que les deux systèmes ne partagent jamais un même module de données.
 
 // Liste des systèmes proposés dans l'UI. Source de vérité : src/lib/systems/.
 // On reconstruit ce tableau à partir du registre pour rester synchronisé.
