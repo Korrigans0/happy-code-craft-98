@@ -133,3 +133,66 @@ Créations des MJ : à part, jamais marquées « officiel »
 ## 9. Dossier suivant : classes Aetheria
 
 Cadre retenu [P] : 25 classes au maximum au lancement, sans objectif d'atteindre 25 ; arbres de compétences interconnectés ; orientations multiples ; progression jusqu'au niveau 15. Point de départ [O] : 16 classes (6 classiques, 10 avancées), sans sous-classe. Le dossier sera une proposition à valider, sans canon inventé, avant toute intégration.
+
+## 10. Complément vérifié après approbation — 18/12/2026
+
+L'approbation du dossier n'autorise pas les fusions, suppressions ou modifications du produit : les décisions de la section 8 restent ouvertes. Ce complément ne change que le rapport. Il rectifie les conclusions antérieures lorsqu'elles reposaient sur des hypothèses.
+
+### Documents primaires effectivement téléchargés et inspectés
+
+- SRD 5.1 anglais, URL de la section 2 : 403 pages. SHA-256 `2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0`.
+- SRD 5.1 français, URL de la section 2 : 446 pages. SHA-256 `f5cdd4d34c8e61f9c2db5cbaeaf7c75f245a3de001136b7e9037a653c7aa1ccc`.
+- Les deux pages 1 accordent CC-BY-4.0 et donnent l'attribution exigée. Le PDF français garde aussi une ancienne mention « interdit à la revente » en pied de page : la contradiction typographique est consignée, pas interprétée ici comme une restriction nouvelle de CC-BY. La licence et la notice primaire doivent rester associées au dossier.
+- Le texte intégral a été extrait pour rechercher les entrées litigieuses ; ce n'est pas une comparaison manuelle exhaustive des 518 fiches locales, champ par champ.
+
+### Inventaire anglais effectivement lu
+
+Requêtes GET directes vers `https://api.open5e.com/v1/{monsters,spells,magicitems}/?document__slug=wotc-srd&limit=1000`. Aucun appel à la fonction de traduction du site (qui pourrait écrire dans le cache).
+
+| Catégorie | Entrées reçues | Pagination restante | Doublons de slug | Doublons de nom EN |
+|---|---:|---|---:|---:|
+| Monstres | 322 | Aucune | 0 | 0 |
+| Sorts | 319 | Aucune | 0 | 0 |
+| Objets | 237 | Aucune | 0 | 0 |
+
+Ces nombres sont ceux de l'API le 18/12/2026, pas ceux du cache français. **La limite de la section 5 sur l'inventaire anglais est donc levée pour ces trois catégories.** La concordance de chaque fiche API avec le PDF n'est pas encore établie.
+
+Métadonnées primaires de l'API : `https://api.open5e.com/v1/documents/?slug=wotc-srd` renvoie un document « 5e Core Rules », version 5.1, organisation Wizards of the Coast, licence « Open Gaming License ». L'adresse détaillée `/documents/wotc-srd/` renvoie 404. **Le libellé OGL de l'interface n'est donc pas faux par rapport à sa source API.** Le problème est l'absence de distinction entre cette source OGL et la référence CC-BY revendiquée dans les crédits. Le PDF officiel CC-BY est la référence proposée ; ne pas réétiqueter aveuglément toutes les données API.
+
+### Corrections importantes des conclusions de l'audit
+
+1. L'absence d'une entrée dans les 227 traductions mises en cache ne démontre jamais son absence du SRD. Le cache est incomplet.
+2. Les noms Beholder, Mind Flayer et Pixie sont cités dans le SRD anglais p. 254 (présentation des types de monstres). Pixie apparaît aussi en français p. 282. **Une mention n'est pas un bloc de statistiques** : elle ne valide pas le contenu des fiches locales. Remplacer « nom hors SRD » par « fiche non justifiée par une entrée canonique identifiée ».
+3. L'Orbe des dragons est explicitement présent : EN p. 252–253, FR p. 280. La Sphère d'annihilation est présente : EN p. 247, FR p. 271–272. Le statut « artefact » n'est pas un motif d'exclusion.
+4. Main/Œil de Vecna, Épée de Kas et Livres exalté/vil : aucune entrée correspondante identifiée dans le SRD 5.1. Ne pas conclure que tous les noms propres sont interdits ; constater seulement l'absence de source couvrant la fiche concernée.
+5. « Épée de Mordenkainen » doit être comparée à **Épée arcanique**, FR p. 158 / Arcane Sword EN p. 119. C'est un candidat au remplacement par la fiche officielle, pas une correction automatique du nom seule.
+6. Les doublons potentiels d'objets ont parfois des raretés différentes : leur fusion reste indécidable sans comparaison de tous les effets. L'absence de référence n'autorise pas une suppression.
+7. La formule « aucun doublon exact » des sections 1 et 4 concerne les noms et les signatures de champs contrôlées ; elle ne constitue pas un test exhaustif d'identité de tous les champs stockés.
+
+### Complément des identifiants et impacts
+
+Tous les identifiants ci-dessous sont complets. Pour les candidats listés, les recherches par UUID donnent zéro référence dans favoris, participants de combat, JSON des personnages (inventaire et system_data), jetons et scènes, paquets, entités. Les colonnes de sorts connus/préparés et d'équipement ont aussi été vérifiées : zéro pour ces candidats. Les cinq lignes historiques référencées par le personnage Aetheria restent hors de toute proposition de suppression.
+
+| Candidat | IDs complets | Preuve / décision proposée |
+|---|---|---|
+| Feuille morte / Léger comme une plume | `5d9fa4d8-ff05-403b-b6ef-23eafbb75c4a` / `ed51478a-7f2e-4418-839e-cda1956acb30` | Même niveau 1, école, durée et portée ; Feather Fall EN p. 142. Comparer les effets avant fusion |
+| Communication à distance / Envoi de message | `d2b7a7dd-2348-4281-a235-66eaf20f02f7` / `7b86ada4-2325-4828-b737-cbf1dfedb2c1` | Même niveau 3, école et durée ; Communication à distance FR p. 141 / Sending EN p. 177. Candidat doublon, pas encore confirmé |
+| Mirage niveau 2 / niveau 7 | `fef406b2-9055-4068-b95a-f183bdbd1c4a` / `332afc98-dc8c-4504-8801-711864c1f7ff` | Homonymes distincts. Mirage officiel niveau 7 FR p. 181. Ne pas fusionner ; correspondance du niveau 2 non résolue |
+| Bandeau / Diadème | `c07db27f-ce42-4b54-bd38-8fe1fb9c545f` / `f5038c1b-48ff-4e21-b4a5-f15c07662fd9` | Peu commun / rare : différence réelle. Bandeau officiel FR p. 236 / EN p. 225. À comparer |
+| Épée ardente / Épée de feu | `1abce8cb-d327-4a25-aa32-8e6b189230c8` / `bb55e509-4aab-406d-bd1c-635db98263b0` | Même rareté et harmonisation ; Flame Tongue EN p. 223. À comparer |
+| Armure de puissance naine / Harnois du nain | `5b04636e-3418-46f3-a580-98fedbfb062d` / `b0e1bcd5-38a9-4667-bd70-fba21d1c93ee` | Toutes deux légendaires et harmonisées ; Dwarven Plate EN p. 220. Vérifier les propriétés et les écarts au SRD |
+| Sac dévoreur / maudit | `a4cb239d-b10e-4752-9e9c-ec4616079ddc` / `963110d7-97b8-41e4-ac06-61b7214ed94a` | Même rareté, types différents ; Sac dévoreur FR p. 268. À comparer |
+| Armure de vulnérabilité / maudite | `fb6b8d6a-6eec-47fd-b213-e01a7c928886` / `6bb66755-48ab-4d52-983f-55ae40acef40` | Même rareté et harmonisation ; FR p. 232 / EN p. 209. À comparer |
+| Bouclier capteur / légendaire | `d9825211-6ea6-45c9-8082-62e9eabca44c` / `51f4cdb0-f045-45a2-beb6-57018c4612f0` | Très rare / artefact : variantes non fusionnables sans preuve ; Spellguard Shield EN p. 242 |
+| Tome de Compréhension / Claire | `7d998a1f-ac34-46d3-800b-e6a26f24ce67` / `35253460-226c-448f-adfd-107e0f1ce561` | Même rareté ; Tome of Understanding EN p. 247. À comparer |
+| Bâton du mage / Mage Archimage | `6b2fe0c9-c5cf-4a73-b9ab-344dfe1375fa` / `42689056-54c3-4106-9bdd-f2c2853b4c76` | Rare / artefact : écarts substantiels ; Staff of the Magi EN p. 244. À comparer |
+
+Autres candidats dont les IDs manquaient : Arme élémentaire `82b5632a-a90b-469f-9550-54a03a5cf019`, Cercle de pouvoir `e565379d-7039-4826-9ec7-63529e6a2a39`, Collet `f81f9065-111d-4a71-b2df-80c272a7e4dc`, Couronne du dément `c515438b-96ee-4cc0-8100-44e4b71bbba6`, Frappe du zéphyr `39d91bbe-e908-4351-a9ed-c105c97537fd`, Mot de pouvoir douloureux `842fac8e-9629-4364-a466-3cec9f2a562b`, Mot de pouvoir guérison `2a99b1e4-6956-4df6-875a-a03000dc2883`, Épée de Mordenkainen `9191ac62-ec41-40e2-8168-b0b7f42952e6`.
+
+### Prochaine étape et limites restantes
+
+- Choisir la même édition SRD pour FR et EN avant de construire le catalogue canonique. Recommandation : 5.1 pour minimiser l'écart avec le code actuel, sans imposer ce choix.
+- Obtenir la provenance des 518 lignes locales ; un texte court n'est pas automatiquement autorisé.
+- Achever la matrice de couverture de toutes les entrées et la comparaison de leurs propriétés, puis soumettre une liste explicite d'IDs à fusionner/remplacer/archiver. Aucun de ces changements n'est approuvé par le présent rapport.
+- Les contrôles par UUID ne détectent pas les références anciennes stockées par nom, ni les liens présents dans des documents externes. Ils ne prouvent pas l'absence totale de dépendance.
+- Les versions linguistiques, les âges de dragons, les types de métal, les bonus +1/+2/+3 et les éditions différentes ne sont jamais fusionnés automatiquement.
