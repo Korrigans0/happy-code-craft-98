@@ -61,12 +61,12 @@ characters
 - Lecture : `system_data` d'abord, puis l'ancien JSON de `inventory`, puis les colonnes historiques. Un ancien personnage s'ouvre donc avec toutes ses données.
 - Écriture : à la première modification, la fiche écrit dans `system_data` et dans les colonnes miroir. L'ancien contenu de `inventory` n'est ni effacé ni réécrit.
 - Aucune conversion en masse : chaque personnage n'est converti que lorsque son propriétaire le modifie.
-- Les valeurs hors limites des anciens personnages ne sont jamais modifiées en silence : la fiche les signale, et ne les ramène dans les limites que si l'utilisateur modifie le champ concerné.
+- Force, Agilité, Esprit et Endurance doivent chacune être comprises entre 0 et 8. Pour un personnage existant, une valeur hors limites est signalée et conservée : aucune normalisation automatique, notamment aucune réduction à 8 d'une valeur supérieure à 8. Une modification d'un autre champ ne doit pas écraser cette valeur ; seule une correction explicite du champ concerné par un utilisateur autorisé peut la remplacer.
 - Une race, classe ou sous-classe absente du catalogue reste affichée et sélectionnable sous la mention « hors catalogue ».
 
 ## Règles corrigées
 
-- 4 caractéristiques dans la définition du système Aetheria, modificateur = valeur.
+- 4 caractéristiques dans la définition du système Aetheria, chacune de 0 à 8, modificateur = valeur.
 - Niveau limité à 15 (un personnage existant n'est jamais rétrogradé).
 - Défense physique et magique plafonnées à 16.
 - PE max = 5 + Esprit.
@@ -108,12 +108,18 @@ Première étape de code : vérifier les usages de la liste de compétences Aeth
 
 1. PE max : calculé automatiquement (5 + Esprit, non saisissable), ou saisissable avec la valeur conseillée affichée ? Recommandé : automatique.
 2. Défenses : saisie libre bloquée à 16 avec valeur conseillée (10 + Agilité / 10 + Esprit), ou calcul automatique ? Recommandé : saisie libre plafonnée, car l'équipement peut jouer.
-3. Limites des caractéristiques : 0 à 8 (plafond avancé des règles Aetheria) ? Les deux anciens personnages à 10 seraient signalés, pas modifiés.
+3. Validé : Force, Agilité, Esprit et Endurance de 0 à 8. Les valeurs historiques hors limites sont signalées et préservées, jamais ramenées automatiquement à 8, y compris lors de la sauvegarde d'un autre champ.
 4. PV max : rester en saisie libre et retirer la formule 10 + CON × niveau de la définition du système ? Recommandé : oui.
 5. Monnaie : « Or » (fiche actuelle) ou « NX » (définition du système) ?
 6. Tour de jeu : remplacer « Action Granite » par « Action gratuite » ?
 7. Libellé « Sous-classe » alimenté par les tenues de la classe, à partir du niveau 3 comme l'indiquent les règles ?
 8. Ancien JSON dans `inventory` : le laisser intact comme sauvegarde ? Recommandé : oui.
+
+## Garanties complémentaires validées
+
+- Ajouter des tests de conservation d'une caractéristique historique supérieure à 8 à l'ouverture, au rechargement et lors de la sauvegarde d'un autre champ ; vérifier aussi le signalement et la correction explicite autorisée.
+- Toute migration destructive nécessite une explication préalable et la validation explicite de l'utilisateur avant exécution.
+- Aucune publication automatique.
 
 ## Idées optionnelles
 
