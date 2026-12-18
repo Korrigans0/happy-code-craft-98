@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { CLASSES } from "@/lib/aetheria-data";
 import {
-  ACTIVE_CLASS_RELATIONS, CLASS_SYNERGY_PROPOSALS, CLASS_TIER_LABELS, CLASS_TRIANGLES, PENDING_CLASS_RELATIONS,
+  ACTIVE_CLASS_RELATIONS, CLASS_RELATIONS_DEFINED, CLASS_SYNERGY_PROPOSALS, CLASS_TIER_LABELS, CLASS_TRIANGLES, PENDING_CLASS_RELATIONS,
   TRIANGLE_TIER_LABELS, activeRelationsOf, classesOfTier, type ClassRelation, type ClassTriangle, type TriangleTier,
 } from "@/lib/aetheria-class-relations";
 import { getMatchupColor, getMatchupLabel, type MatchupLevel } from "@/lib/aetheria-matchups";
@@ -52,7 +52,7 @@ function ClassRelationCard({ classId }: { classId: string }) {
         <ClassTierBadge tier={c.tier} />
       </header>
       {empty ? (
-        <p className="text-xs italic text-muted-foreground">Aucune relation validée pour cette classe.</p>
+        <p className="text-xs italic text-muted-foreground">Relations de classes à définir.</p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -153,8 +153,10 @@ export default function AetheriaClassRelations() {
         <div>
           <h3 className="font-display text-lg font-semibold text-amber-400">Relations de classes</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Forces et faiblesses entre classes d'Aetheria, puis triangles d'équilibrage. Seules les relations confirmées des deux côtés sont affichées ;
-            les autres attendent une validation. Les affinités de race figurent sur la fiche de chaque classe.
+            {CLASS_RELATIONS_DEFINED
+              ? "Forces et faiblesses entre classes d'Aetheria, puis triangles d'équilibrage. Seules les relations documentées sont affichées ; les autres attendent une validation."
+              : "Relations de classes à définir. Aucune source ne documente encore de forces, de faiblesses ou de triangles entre classes : les propositions issues des anciennes données sont regroupées dans « À valider » et ne sont appliquées nulle part."}
+            {" "}Les affinités de race figurent sur la fiche de chaque classe ; les relations entre peuples sont dans l'onglet « Peuples ».
           </p>
         </div>
       </div>
@@ -192,7 +194,7 @@ export default function AetheriaClassRelations() {
             <p className="mb-3 text-xs text-muted-foreground">{hint}</p>
             {triangles.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border bg-card/30 p-6 text-center text-sm text-muted-foreground">
-                Aucun triangle validé pour le moment.
+                Triangles à définir.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

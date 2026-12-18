@@ -4,7 +4,8 @@ import {
   aetheriaClassCounts, affinitiesOfClass, filterAetheriaClasses, filterAetheriaRaces, validateAetheriaCodex,
 } from "@/lib/aetheria-codex";
 import {
-  ACTIVE_CLASS_RELATIONS, CLASS_RELATIONS, CLASS_SYNERGY_PROPOSALS, CLASS_TRIANGLES, PENDING_CLASS_RELATIONS,
+  ACTIVE_CLASS_RELATIONS, CLASS_RELATIONS, CLASS_SYNERGY_PROPOSALS, CLASS_TRIANGLES, NO_CANONICAL_SOURCE_REASON,
+  PENDING_CLASS_RELATIONS,
   activeRelationsOf, classesOfTier,
 } from "@/lib/aetheria-class-relations";
 import { CLASS_MATCHUPS, MATCHUP_LOOPS } from "@/lib/aetheria-matchups";
@@ -90,30 +91,34 @@ describe("Aetheria data validation", () => {
 });
 
 describe("Aetheria class relations", () => {
-  test("a relation is active only when both classes state it", () => {
-    for (const r of ACTIVE_CLASS_RELATIONS) {
+  const coherent = [
+    "arcaniste>guerrier", "artilleur-arcanique>arcaniste", "artilleur-arcanique>maitre-lame-elementaire",
+    "danseur-brume>artilleur-arcanique", "danseur-brume>maitre-arme", "gardien-primordial>danseur-brume",
+    "gardien-primordial>pugiliste", "guerrier>danseur-brume", "lie-demoniaque>gardien-primordial",
+    "maitre-arme>guerrier", "maitre-arme>pugiliste", "maitre-lame-elementaire>rodeur", "pugiliste>arcaniste",
+    "pugiliste>artilleur-arcanique",
+  ];
+  const structural = [
+    "arcaniste>gardien-primordial", "arcaniste>maitre-arme", "arcaniste>rodeur", "artilleur-arcanique>maitre-arme",
+    "guerrier>lie-demoniaque", "lie-demoniaque>arcaniste", "maitre-lame-elementaire>guerrier", "rodeur>danseur-brume",
+    "rodeur>lie-demoniaque",
+  ];
+  test("without a canonical source no relation is active", () => {
+    expect(ACTIVE_CLASS_RELATIONS).toEqual([]);
+    expect(PENDING_CLASS_RELATIONS).toHaveLength(CLASS_RELATIONS.length);
+  });
+  test("relations stated by both classes wait only for a source; the others keep their own reason", () => {
+    const waitingForSource = PENDING_CLASS_RELATIONS.filter((r) => r.pendingReason === NO_CANONICAL_SOURCE_REASON);
+    expect(waitingForSource.map((r) => r.id).sort()).toEqual(coherent);
+    for (const r of waitingForSource) {
       const winner = CLASS_MATCHUPS.find((m) => m.classId === r.winnerId)!;
       const loser = CLASS_MATCHUPS.find((m) => m.classId === r.loserId)!;
       expect(winner.strengths.some((s) => s.againstClassId === r.loserId)).toBe(true);
       expect(loser.weaknesses.some((w) => w.againstClassId === r.winnerId)).toBe(true);
-      expect(CLASS_RELATIONS.some((o) => o.id === `${r.loserId}>${r.winnerId}`)).toBe(false);
     }
-    expect(ACTIVE_CLASS_RELATIONS.map((r) => r.id).sort()).toEqual([
-      "arcaniste>guerrier", "artilleur-arcanique>arcaniste", "artilleur-arcanique>maitre-lame-elementaire",
-      "danseur-brume>artilleur-arcanique", "danseur-brume>maitre-arme", "gardien-primordial>danseur-brume",
-      "gardien-primordial>pugiliste", "guerrier>danseur-brume", "lie-demoniaque>gardien-primordial",
-      "maitre-arme>guerrier", "maitre-arme>pugiliste", "maitre-lame-elementaire>rodeur", "pugiliste>arcaniste",
-      "pugiliste>artilleur-arcanique",
-    ]);
-  });
-  test("one-sided or ambiguous historical relations are kept as pending, with a reason", () => {
-    expect(PENDING_CLASS_RELATIONS.map((r) => r.id).sort()).toEqual([
-      "arcaniste>gardien-primordial", "arcaniste>maitre-arme", "arcaniste>rodeur", "artilleur-arcanique>maitre-arme",
-      "guerrier>lie-demoniaque", "lie-demoniaque>arcaniste", "maitre-lame-elementaire>guerrier", "rodeur>danseur-brume",
-      "rodeur>lie-demoniaque",
-    ]);
-    for (const r of PENDING_CLASS_RELATIONS) expect(r.pendingReason).toBeTruthy();
-    expect(ACTIVE_CLASS_RELATIONS.length + PENDING_CLASS_RELATIONS.length).toBe(CLASS_RELATIONS.length);
+    const others = PENDING_CLASS_RELATIONS.filter((r) => r.pendingReason !== NO_CANONICAL_SOURCE_REASON);
+    expect(others.map((r) => r.id).sort()).toEqual(structural);
+    for (const r of others) expect(r.pendingReason).toBeTruthy();
     expect(CLASS_SYNERGY_PROPOSALS.map((s) => s.id)).toEqual(["arcaniste+gardien-primordial"]);
   });
   test("no historical declaration is lost", () => {
@@ -122,23 +127,16 @@ describe("Aetheria class relations", () => {
     expect(covered).toBe(declared);
     expect(CLASS_TRIANGLES).toHaveLength(MATCHUP_LOOPS.length);
   });
-  test("a triangle is active only as a closed loop of three classes with three active relations", () => {
-    const active = new Set(ACTIVE_CLASS_RELATIONS.map((r) => r.id));
-    for (const t of CLASS_TRIANGLES.filter((x) => x.status === "active")) {
-      expect(t.classIds).toHaveLength(3);
-      expect(t.edges).toHaveLength(3);
-      for (const e of t.edges) expect(active.has(`${e.winnerId}>${e.loserId}`)).toBe(true);
-    }
+  test("every triangle is a pending proposal", () => {
     expect(CLASS_TRIANGLES.map((t) => [t.id, t.status, t.tier])).toEqual([
       ["triangle-mele", "pending", "mixte"],
       ["triangle-distance", "pending", "mixte"],
       ["triangle-spirituel", "pending", "mixte"],
-      ["triangle-martial", "active", "mixte"],
+      ["triangle-martial", "pending", "mixte"],
     ]);
+    for (const t of CLASS_TRIANGLES) expect(t.pendingReason).toBeTruthy();
   });
-  test("classes without validated relation still have a sheet and an empty relation list", () => {
-    expect(activeRelationsOf("berserker")).toEqual({ strengths: [], weaknesses: [] });
-    expect(activeRelationsOf("lie-demoniaque").strengths.map((r) => r.loserId)).toEqual(["gardien-primordial"]);
-    expect(activeRelationsOf("pugiliste").weaknesses.map((r) => r.winnerId).sort()).toEqual(["gardien-primordial", "maitre-arme"]);
+  test("every class still has a sheet and an empty relation list", () => {
+    for (const c of CLASSES) expect(activeRelationsOf(c.id)).toEqual({ strengths: [], weaknesses: [] });
   });
 });

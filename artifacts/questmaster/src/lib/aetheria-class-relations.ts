@@ -3,8 +3,11 @@
 //   1. race/class affinities      → AFFINITIES in aetheria-data.ts (not handled here)
 //   2. class strengths/weaknesses → ClassRelation
 //   3. balance triangles          → ClassTriangle
-// Nothing is invented: a relation is active only when the historical data states
-// it from both sides; everything else is kept as "pending" for the owner to validate.
+// Nothing is invented: a relation is active only when a canonical source documents
+// it AND the historical data states it coherently from both sides. No canonical
+// source for class relations has been found yet, so every historical declaration
+// is currently a pending proposal. Lore relations between peoples
+// (aetheria-peoples.ts) are a different concept and must never feed this module.
 
 import { CLASSES, type AetheriaClass, type ClassTier } from "./aetheria-data";
 import { CLASS_MATCHUPS, MATCHUP_LOOPS, type MatchupLevel } from "./aetheria-matchups";
@@ -66,6 +69,15 @@ const NEEDS_OWNER_DECISION: Record<string, string> = {
     "La note cite une « Voie Berserker » du Guerrier, alors que Berserker est une classe à part entière.",
 };
 
+/**
+ * Canonical source of each documented class relation, keyed by relation id
+ * (`winnerId>loserId`). Empty until the owner provides or confirms one.
+ */
+export const CANONICAL_CLASS_RELATION_SOURCES: Record<string, string> = {};
+
+export const NO_CANONICAL_SOURCE_REASON =
+  "Aucune source canonique ne documente cette relation : proposition issue des anciennes données.";
+
 const MIRROR_LEVEL: Partial<Record<MatchupLevel, MatchupLevel>> = { faible: "fort", "tres-faible": "tres-fort" };
 
 const classIds = () => new Set(CLASSES.map((c) => c.id));
@@ -114,6 +126,8 @@ export function buildClassRelations(): ClassRelation[] {
       pendingReason = `Déclarée d'un seul côté : force notée pour « ${className(relation.winnerId)} », sans faiblesse correspondante pour « ${className(relation.loserId)} ».`;
     } else if (NEEDS_OWNER_DECISION[relation.id]) {
       pendingReason = NEEDS_OWNER_DECISION[relation.id];
+    } else if (!CANONICAL_CLASS_RELATION_SOURCES[relation.id]) {
+      pendingReason = NO_CANONICAL_SOURCE_REASON;
     }
     return pendingReason ? { ...relation, status: "pending" as const, pendingReason } : { ...relation, status: "active" as const };
   });
@@ -122,6 +136,8 @@ export function buildClassRelations(): ClassRelation[] {
 export const CLASS_RELATIONS: ClassRelation[] = buildClassRelations();
 export const ACTIVE_CLASS_RELATIONS = CLASS_RELATIONS.filter((r) => r.status === "active");
 export const PENDING_CLASS_RELATIONS = CLASS_RELATIONS.filter((r) => r.status === "pending");
+/** False while no class relation is documented: the Codex then shows "à définir". */
+export const CLASS_RELATIONS_DEFINED = ACTIVE_CLASS_RELATIONS.length > 0;
 
 /** Historical special relations, one proposal per unordered pair. */
 export const CLASS_SYNERGY_PROPOSALS: ClassSynergyProposal[] = (() => {

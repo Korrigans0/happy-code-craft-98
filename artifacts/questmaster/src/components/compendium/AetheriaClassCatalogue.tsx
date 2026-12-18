@@ -36,7 +36,7 @@ function RelationList({ title, tone, relations, other }: {
     <div className={`rounded-lg border p-3 ${toneClass}`}>
       <h5 className="mb-2 text-xs font-semibold uppercase tracking-wider">{title}</h5>
       {relations.length === 0 ? (
-        <p className="text-xs italic text-muted-foreground">Aucune relation validée.</p>
+        <p className="text-xs italic text-muted-foreground">À définir.</p>
       ) : (
         <ul className="space-y-2">
           {relations.map((r) => (

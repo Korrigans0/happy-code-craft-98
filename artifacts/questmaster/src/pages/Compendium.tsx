@@ -1,7 +1,7 @@
 // Compendium — page de codex multi-systèmes.
 //
 // Chaque système possède son propre onglet et son propre contenu :
-// - Aetheria   : bestiaire + codex lore + classes + relations de classes (données Aetheria uniquement)
+// - Aetheria   : bestiaire + codex lore + peuples + classes + relations de classes (données Aetheria uniquement)
 // - WA         : bestiaire WA + codex + histoire (composants existants)
 // - D&D 5e     : monstres + sorts + objets magiques (tables filtrées par system)
 // - Homebrew   : créations personnelles MJ (toutes tables, scope = custom_personal)
@@ -22,6 +22,7 @@ const WACodex = lazy(() => import("@/components/compendium/WACodex"));
 const WAHistoire = lazy(() => import("@/components/compendium/WAHistoire"));
 const WAWeapons = lazy(() => import("@/components/compendium/WAWeapons"));
 const AetheriaBestiary = lazy(() => import("@/components/compendium/AetheriaBestiary"));
+const AetheriaPeoples = lazy(() => import("@/components/compendium/AetheriaPeoples"));
 const AetheriaClassCatalogue = lazy(() => import("@/components/compendium/AetheriaClassCatalogue"));
 const AetheriaClassRelations = lazy(() => import("@/components/compendium/AetheriaClassRelations"));
 const MonstersList = lazy(() => import("@/components/compendium/MonstersList"));
@@ -331,6 +332,9 @@ const Compendium = () => {
                 <TabsTrigger value="aetheria-codex" className="text-xs sm:text-sm flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5" /> Codex & Lore
                 </TabsTrigger>
+                <TabsTrigger value="aetheria-peoples" className="text-xs sm:text-sm flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5" /> Peuples
+                </TabsTrigger>
                 <TabsTrigger value="aetheria-classes" className="text-xs sm:text-sm flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5" /> Classes
                 </TabsTrigger>
@@ -342,6 +346,9 @@ const Compendium = () => {
                 <Suspense fallback={<CodexFallback />}><AetheriaBestiary isGM={false} searchQuery={searchQuery} /></Suspense>
               </TabsContent>
               <TabsContent value="aetheria-codex"><AetheriaLore searchQuery={searchQuery} /></TabsContent>
+              <TabsContent value="aetheria-peoples">
+                <Suspense fallback={<CodexFallback />}><AetheriaPeoples searchQuery={searchQuery} /></Suspense>
+              </TabsContent>
               <TabsContent value="aetheria-classes">
                 <Suspense fallback={<CodexFallback />}><AetheriaClassCatalogue searchQuery={searchQuery} /></Suspense>
               </TabsContent>

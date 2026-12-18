@@ -39,7 +39,9 @@ export interface AetheriaRace {
   culture: string;
   mentality: string;
   place_in_world: string;
+  /** Branches of the people; their nature (sub-race, sub-group, fusion form) is set in aetheria-peoples.ts. */
   subRaces?: SubRace[];
+  /** @deprecated Historical short notes, never displayed. Lore relations between peoples live in aetheria-peoples.ts. */
   relations: RaceRelation[];
   traits: string[];
 }
