@@ -11,13 +11,26 @@ Nature des affirmations : **[P]** confirmé par le propriétaire, **[O]** observ
 3. **Plusieurs entrées locales portent des noms absents du SRD** [H] : 8 créatures, une dizaine d'objets, plusieurs sorts.
 4. **Aucun doublon exact à l'intérieur d'une table** [O]. Les doublons internes sont des doubles traductions probables.
 5. **Les textes locaux sont des résumés courts** [O] (75 caractères en moyenne), pas des blocs de règles complets.
+6. **Le Codex existe en deux langues, à préserver toutes les deux** [P]. Le français et l'anglais d'une même entrée ne sont jamais un doublon.
+
+## 1 bis. Les deux langues aujourd'hui
+
+| Source | Anglais | Français | Clé commune |
+|---|---|---|---|
+| Contenu officiel en ligne | Texte d'origine du SRD, lu en direct [O] | Traduction automatique, 227 entrées en cache ; les autres sont traduites à la première consultation [O] | Oui : une clé par entrée, identique dans les deux langues (par exemple `dnd5e:monsters:goblin`) [O] |
+| Tables locales | Aucune version anglaise [O] | 518 lignes en français seulement [O] | Non : aucun lien vers l'entrée anglaise ni vers le SRD [O] |
+
+Conséquences :
+- Le sélecteur de langue n'existe que dans « Contenu officiel » ; « Communauté & MJ » est en français seulement.
+- Les collisions de traduction (anomalies 15 à 17) sont des erreurs internes au français : deux entrées anglaises distinctes reçoivent le même nom français. Elles se corrigent sans rien supprimer.
+- Les doublons à chercher sont uniquement ceux d'une même langue : deux lignes françaises pour une seule entrée du SRD.
 
 ## 2. Sources et licences
 
 | Source | Éditeur | Licence | Périmètre | Attribution | Décision proposée |
 |---|---|---|---|---|---|
-| SRD 5.1 anglais, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Règles, 12 classes, 9 peuples, sorts, objets, monstres du document | Déclaration exacte imposée, sans autre mention de Wizards [W] | Conserver comme référence |
-| SRD 5.1 français, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_FR.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Même périmètre, noms français officiels | Déclaration française fournie dans le document [W] | Conserver ; remplace la traduction automatique |
+| SRD 5.1 anglais, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Règles, 12 classes, 9 peuples, sorts, objets, monstres du document | Déclaration exacte imposée, sans autre mention de Wizards [W] | Conserver : référence de la version anglaise |
+| SRD 5.1 français, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_FR.pdf | Wizards of the Coast | CC-BY-4.0 [W] | Même périmètre, noms français officiels | Déclaration française fournie dans le document [W] | Conserver : référence de la version française, à la place de la traduction automatique |
 | SRD 5.2.1, https://www.dndbeyond.com/srd | Wizards of the Coast | CC-BY-4.0 [W] | Règles 2024 ; version française du 08/12/2025 [W] | Déclaration propre au 5.2 | À décider : ne pas mélanger avec le 5.1 |
 | Open5e, https://open5e.com/legal et https://open5e.com/sources | Open5e | Variable selon le document [W] | Agrège le SRD et des éditeurs tiers, certains sous OGL seulement [W] | Celle de chaque document | Remplacer par une copie locale issue du PDF officiel ; conditions d'usage de l'interface à vérifier |
 | Tables locales (115 monstres, 209 sorts, 194 objets) | Inconnu | Inconnue | Mélange de noms SRD et hors SRD | Aucune | À vérifier ligne par ligne ; retirer de la proposition tout ce qui n'est pas couvert |
@@ -46,7 +59,7 @@ Les identifiants sont les 8 premiers caractères. Un nom identique ne prouve pas
 
 | # | Élément | Identifiants | Nature | Preuve | Références | Recommandation |
 |---|---|---|---|---|---|---|
-| 1 | Deux sources affichées | toutes | Superposition | 75 noms communs | — | Source unique (section 6) |
+| 1 | Deux sources affichées | toutes | Superposition dans la version française | 75 noms français communs | — | Source unique bilingue (section 6) |
 | 2 | Beholder, Flagelleur mental, Dévoreur d'intellect | c01420e1, 98abe284, 222868a7 | Hors SRD [H] | Absents du cache SRD | Aucune | Retirer de la proposition après contrôle sur le PDF |
 | 3 | Barghest, Korred, Vegepygmy, Pixie, Rhinocéros laineux | 62945b75, 28231ad9, 59168cd5, 2e539a4e, 7cdcec34 | Hors SRD [H] | Idem | Aucune | À vérifier |
 | 4 | Main de Vecna, Œil de Vecna, Épée de Kas | 87bb7c19, 9be36ed0, 950d1df1 | Hors SRD [H] | Noms propres protégés | Aucune | Retirer de la proposition |
@@ -71,6 +84,7 @@ Références entrantes contrôlées [O] : favoris 0, participants de combat 0, j
 ## 5. Limites de cet audit
 
 - La liste « hors SRD » repose sur ma connaissance du document : elle doit être confirmée nom par nom contre le PDF officiel français.
+- La version anglaise est lue en direct et n'est pas stockée : je n'ai pas pu en inventorier les entrées une à une.
 - Les 518 textes locaux n'ont pas été comparés mot à mot à une source tierce.
 - Les conditions d'usage de l'interface Open5e n'ont pas été trouvées.
 - Les identifiants « à relever » demandent une requête de plus, sans modification.
@@ -79,26 +93,31 @@ Références entrantes contrôlées [O] : favoris 0, participants de combat 0, j
 ## 6. Source unique proposée
 
 ```text
-PDF officiel SRD (une seule version, FR)
-        |
+SRD officiel anglais          SRD officiel français
+        \                          /
+         v                        v
+   Entrée D&D unique (clé stable, version du SRD, page)
+        |-- libellés et contenu EN
+        |-- libellés et contenu FR
         v
-Catalogue D&D unique  --(clé stable par entrée)-->  Codex, plateau, fiches
-        ^
-        |
-Créations des MJ (séparées, jamais marquées « officiel »)
+   Codex (sélecteur FR / EN), plateau, fiches
+
+Créations des MJ : à part, jamais marquées « officiel »
 ```
 
-- Une entrée officielle existe une fois, avec une clé stable, la version du SRD et sa page.
-- Le Codex et le plateau lisent le même catalogue ; l'onglet « Communauté & MJ » ne montre plus que les créations.
-- Chaque fiche affiche la source et la mention « traduit » ou « résumé ».
-- Plus d'appel en direct à un service tiers ni de traduction automatique.
+- Une entrée officielle existe une fois, avec une clé stable ; ses versions française et anglaise y sont rattachées.
+- Changer de langue affiche la même entrée, jamais une autre ligne.
+- Fiches, plateau et favoris référencent la clé, pas un nom : un lien reste valable dans les deux langues.
+- Une entrée sans version française validée reste visible en anglais, signalée comme telle.
+- Chaque fiche affiche la source et, le cas échéant, la mention « traduit » ou « résumé ».
+- L'onglet « Communauté & MJ » ne montre plus que les créations.
 - Seules les lignes au système « D&D 5e » sont concernées.
 
 ## 7. Ordre de correction proposé (rien n'est appliqué)
 
-1. Décision : version de référence (5.1 ou 5.2.1) et langue.
-2. Contrôle nom par nom des 518 lignes contre le PDF officiel ; liste « couvert / non couvert ».
-3. Table de correspondance entre lignes locales et entrées en ligne.
+1. Décision : version de référence (5.1 ou 5.2.1), la même pour les deux langues.
+2. Contrôle nom par nom des 518 lignes françaises contre le PDF officiel français ; liste « couvert / non couvert ».
+3. Table de correspondance : entrée du SRD, clé, nom anglais, nom français officiel, ligne locale éventuelle.
 4. Rapport de fusion et de retrait, avec les 5 lignes référencées marquées « à conserver ».
 5. Validation du propriétaire.
 6. Mise en place de la source unique, puis correction des mentions de licence.
