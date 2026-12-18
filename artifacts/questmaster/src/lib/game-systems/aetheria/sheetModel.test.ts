@@ -7,7 +7,9 @@ import {
 import { AETHERIA_SYSTEM } from "@/lib/systems/aetheria";
 import { visibleSubclass } from "@/lib/systems";
 import { getSystemConfig, WA_CLASSES, WA_TENUES } from "@/lib/game-systems";
-import { CLASSES, CONDITIONS, FACTIONS, KINGDOMS, RACES } from "@/lib/aetheria-data";
+import {
+  CLASSES, CONDITIONS, FACTIONS, GAME_RULES, KINGDOMS, RACES, findInvalidAffinities, racesWithoutAffinity,
+} from "@/lib/aetheria-data";
 
 const LEGACY = {
   id: "c1", name: "Elerion", race: "Elfe", class: "Arcaniste", level: 1, hp: 10, max_hp: 10,
@@ -91,6 +93,35 @@ describe("Aetheria sheet rules", () => {
     expect(AETHERIA_SYSTEM.classes).toEqual(AETHERIA_CLASS_NAMES);
     expect(AETHERIA_SYSTEM.classes).toContain("Artilleur Arcanique");
     expect(AETHERIA_SYSTEM.classes).not.toContain("Croyant");
+  });
+});
+
+describe("Aetheria catalogue consistency", () => {
+  test("root catalogue is 18 races and 17 classes with unique ids", () => {
+    expect(RACES.map((r) => r.id)).toEqual([
+      "humain", "nain", "elfe", "demi-orc", "halfelin", "nereens", "aeriens", "ignaris", "terrak", "noctaris",
+      "lumeni", "varagn", "brumegrot", "goliath", "korril", "morvar", "dolmenide", "altere-nebulis",
+    ]);
+    expect(CLASSES.map((c) => c.id)).toEqual([
+      "artilleur-arcanique", "pugiliste", "maitre-arme", "guerrier", "arcaniste", "danseur-brume",
+      "gardien-primordial", "lie-demoniaque", "rodeur", "maitre-lame-elementaire", "exorciste", "berserker",
+      "forgemage", "totemiste", "sanguimagus", "traqueur", "eveilleur",
+    ]);
+  });
+  test("the rules declare no sub-class mechanic", () => {
+    expect(Object.keys(GAME_RULES).filter((k) => /subclass/i.test(k))).toEqual([]);
+    expect(JSON.stringify(GAME_RULES)).not.toMatch(/sous-classe|subclass/i);
+  });
+  // Known malformed entries awaiting the owner's decision: a class id used as raceId.
+  // Any other invalid reference fails here; update this list once the data is corrected.
+  test("affinities only reference root races and classes, apart from the two reported entries", () => {
+    expect(findInvalidAffinities()).toEqual([
+      { index: 12, raceId: "pugiliste", classId: "pugiliste", invalid: ["raceId"] },
+      { index: 15, raceId: "lie-demoniaque", classId: "lie-demoniaque", invalid: ["raceId"] },
+    ]);
+  });
+  test("races without affinity are the six reported ones, all kept in the catalogue", () => {
+    expect(racesWithoutAffinity()).toEqual(["elfe", "halfelin", "korril", "morvar", "dolmenide", "altere-nebulis"]);
   });
 });
 

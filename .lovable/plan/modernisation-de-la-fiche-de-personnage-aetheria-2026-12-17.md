@@ -45,7 +45,7 @@ Aucun changement de schéma ni migration : tout tient dans la colonne `system_da
 
 ```text
 characters
-  name, race, class, subclass, level, hp, max_hp, gold,
+  name, race, class, level, hp, max_hp, gold,                (subclass : jamais lue ni écrite par la fiche Aetheria)
   backstory, personality_traits, flaws, bonds, appearance   (inchangés)
   strength / dexterity / intelligence / constitution         (miroir des 4 caractéristiques)
   armor_class                                                (miroir de la défense physique, lu par les jetons)
@@ -62,7 +62,7 @@ characters
 - Écriture : à la première modification, la fiche écrit dans `system_data` et dans les colonnes miroir. L'ancien contenu de `inventory` n'est ni effacé ni réécrit.
 - Aucune conversion en masse : chaque personnage n'est converti que lorsque son propriétaire le modifie.
 - Force, Agilité, Esprit et Endurance doivent chacune être comprises entre 0 et 8. Pour un personnage existant, une valeur hors limites est signalée et conservée : aucune normalisation automatique, notamment aucune réduction à 8 d'une valeur supérieure à 8. Une modification d'un autre champ ne doit pas écraser cette valeur ; seule une correction explicite du champ concerné par un utilisateur autorisé peut la remplacer.
-- Une race, classe ou sous-classe absente du catalogue reste affichée et sélectionnable sous la mention « hors catalogue ».
+- Une race ou classe absente du catalogue reste affichée et sélectionnable sous la mention « hors catalogue ».
 
 ## Règles corrigées
 
@@ -70,7 +70,7 @@ characters
 - Niveau limité à 15 (un personnage existant n'est jamais rétrogradé).
 - Défense physique et magique plafonnées à 16.
 - PE max = 5 + Esprit.
-- Races, classes et sous-classes tirées du catalogue Aetheria (`RACES`, `CLASSES` et leurs tenues).
+- Races et classes tirées du catalogue Aetheria (`RACES`, `CLASSES`). Aetheria n'a pas de sous-classes : aucun champ, option ni règle de sous-classe, et les tenues ne sont pas exposées.
 - Aucune autre formule, bonus racial ou règle de progression n'est ajouté.
 
 ## Détails techniques
@@ -112,7 +112,7 @@ Première étape de code : vérifier les usages de la liste de compétences Aeth
 4. PV max : rester en saisie libre et retirer la formule 10 + CON × niveau de la définition du système ? Recommandé : oui.
 5. Monnaie : « Or » (fiche actuelle) ou « NX » (définition du système) ?
 6. Tour de jeu : remplacer « Action Granite » par « Action gratuite » ?
-7. Libellé « Sous-classe » alimenté par les tenues de la classe, à partir du niveau 3 comme l'indiquent les règles ?
+7. Tranché : Aetheria n'a pas de sous-classes. Aucun champ « Sous-classe » ; l'ancienne valeur `subclass` reste en base sans être affichée.
 8. Ancien JSON dans `inventory` : le laisser intact comme sauvegarde ? Recommandé : oui.
 
 ## Garanties complémentaires validées

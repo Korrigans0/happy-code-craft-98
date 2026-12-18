@@ -1925,13 +1925,33 @@ export const GAME_RULES = {
       special: "Si blessure grave ou corruption : repos incomplet possible.",
     },
   },
+  // Aetheria has no sub-classes: no sub-class level or rule belongs here.
   maxLevel: 15,
-  subclassLevel: 3,
 } as const;
 
 // ============================================================
 // HELPERS
 // ============================================================
+
+/**
+ * Affinities whose raceId or classId is not a root entry of RACES / CLASSES.
+ * Data is reported as is, never repaired by guessing.
+ */
+export function findInvalidAffinities(): { index: number; raceId: string; classId: string; invalid: ("raceId" | "classId")[] }[] {
+  const raceIds = new Set(RACES.map((r) => r.id));
+  const classIds = new Set(CLASSES.map((c) => c.id));
+  return AFFINITIES.flatMap((a, index) => {
+    const invalid: ("raceId" | "classId")[] = [];
+    if (!raceIds.has(a.raceId)) invalid.push("raceId");
+    if (!classIds.has(a.classId)) invalid.push("classId");
+    return invalid.length > 0 ? [{ index, raceId: a.raceId, classId: a.classId, invalid }] : [];
+  });
+}
+
+/** Root races that no affinity references. */
+export function racesWithoutAffinity(): string[] {
+  return RACES.filter((r) => !AFFINITIES.some((a) => a.raceId === r.id)).map((r) => r.id);
+}
 
 export function getRaceById(id: string): AetheriaRace | undefined {
   return RACES.find(r => r.id === id);
